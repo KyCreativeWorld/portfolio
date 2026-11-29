@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ky Kendall — Portfolio</title>
+  <meta name="description" content="Ky Kendall, a human-centered designer who takes inspiration from classic, fondly-looked-back-on design and adds a little edge.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================
+       TOKENS
+       ===================================================== */
+    :root {
+      --px: 4px;                       /* one "pixel" of the chunky borders */
+      --ink: #2b1a0e;                  /* dark wood brown, used for outlines and text */
+      --parchment: #f4e4bc;
+      --parchment-2: #e6cf98;          /* parchment shading */
+      --cream: #fff6dd;
+      --amber: #f2a93b;
+      --amber-dark: #b86b12;
+      --leaf: #6fae4a;
+      --leaf-dark: #3f7a2a;
+      --berry: #d9445a;
+      --sky: #5fa8d3;
+      --shadow: rgba(20, 10, 4, .45);
+
+      --f-title: "Press Start 2P", ui-monospace, monospace;
+      --f-body: "VT323", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      font-family: var(--f-body);
+      font-size: 1.45rem;
+      line-height: 1.3;
+      background-color: #8a5a32;       /* shows while the texture loads */
+      background-image: url("assets/wood_background.png");
+      background-size: 128px 128px;    /* 32px tile scaled 4x */
+      image-rendering: pixelated;
+      -webkit-font-smoothing: none;
+    }
+    ::selection { background: var(--amber); color: var(--ink); }
+
+    a { color: inherit; }
+    :focus-visible { outline: var(--px) dashed var(--amber); outline-offset: var(--px); }
+
+    .wrap {
+      width: min(100% - 32px, 820px);
+      margin-inline: auto;
+    }
+
+    /* =====================================================
+       PIXEL PIECES
+       ===================================================== */
+    /* Panel: parchment board with a notched-corner pixel outline */
+    .panel {
+      position: relative;
+      background: var(--parchment);
+      padding: clamp(20px, 4vw, 36px);
+      box-shadow:
+        /* outline (notched corners) */
+        0 calc(var(--px) * -1) 0 0 var(--ink),
+        0 var(--px) 0 0 var(--ink),
+        calc(var(--px) * -1) 0 0 0 var(--ink),
+        var(--px) 0 0 0 var(--ink),
+        /* inner shading */
+        inset 0 calc(var(--px) * -2) 0 0 var(--parchment-2),
+        inset calc(var(--px) * -2) 0 0 0 var(--parchment-2),
+        inset 0 var(--px) 0 0 var(--cream),
+        /* drop shadow */
+        calc(var(--px) * 2) calc(var(--px) * 3) 0 0 var(--shadow);
+    }
+
+    /* Nail heads in the corners, like a sign tacked to the wall */
+    .panel--nailed::before,
+    .panel--nailed::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      width: 8px;
+      height: 8px;
+      background: #8d8d8d;
+      box-shadow: inset -2px -2px 0 #4d4d4d, inset 2px 2px 0 #cfcfcf;
+    }
+    .panel--nailed::before { left: 10px; }
+    .panel--nailed::after  { right: 10px; }
+
+    /* Pixel button */
+    .btn {
+      display: inline-block;
+      padding: 10px 16px 12px;
+      font-family: var(--f-title);
+      font-size: .7rem;
+      line-height: 1.4;
+      text-decoration: none;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--amber);
+      border: 0;
+      cursor: pointer;
+      box-shadow:
+        0 calc(var(--px) * -1) 0 0 var(--ink),
+        0 var(--px) 0 0 var(--ink),
+        calc(var(--px) * -1) 0 0 0 var(--ink),
+        var(--px) 0 0 0 var(--ink),
+        inset 0 calc(var(--px) * -1) 0 0 var(--amber-dark),
+        inset 0 var(--px) 0 0 #ffd38a,
+        0 calc(var(--px) * 2) 0 0 var(--ink);
+      transition: transform .06s steps(1);
+    }
+    .btn:hover { background: #ffbe55; }
+    .btn:active,
+    .btn[aria-current="page"] {
+      transform: translateY(var(--px));
+      box-shadow:
+        0 calc(var(--px) * -1) 0 0 var(--ink),
+        0 var(--px) 0 0 var(--ink),
+        calc(var(--px) * -1) 0 0 0 var(--ink),
+        var(--px) 0 0 0 var(--ink),
+        inset 0 var(--px) 0 0 var(--amber-dark);
+    }
+    .btn[aria-current="page"] { background: var(--leaf); }
+
+    .heading {
+      margin: 0 0 20px;
+      font-family: var(--f-title);
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      line-height: 1.5;
+    }
+    .heading::before { content: "\25B6\FE0E  "; color: var(--berry); }
+
+    /* =====================================================
+       TOP BAR
+       ===================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--ink);
+      box-shadow: 0 var(--px) 0 0 #000, 0 calc(var(--px) * 2) 0 0 var(--shadow);
+    }
+    .topbar .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding-block: 14px 18px;
+      width: min(100% - 32px, 1200px);   /* room for the longer nav */
+    }
+    .topbar__name {
+      font-family: var(--f-title);
+      font-size: .8rem;
+      color: var(--cream);
+      text-decoration: none;
+      text-shadow: 2px 2px 0 var(--amber-dark);
+    }
+    .topbar nav { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    /* =====================================================
+       VIEWS
+       ===================================================== */
+    main { flex: 1; padding-block: clamp(32px, 7vw, 72px); }
+    .view { margin-bottom: 48px; }
+    .view:focus { outline: none; }
+    .js .view { animation: pop-in .25s steps(4); }
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ---------- Full-screen investigation boards (Home, Projects, Experience) ---------- */
+    [hidden] { display: none !important; }
+
+    body.is-board .footer { display: none; }
+    body.is-board main {
+      display: flex;
+      width: 100%;
+      padding: 0;
+    }
+    .view--board {
+      flex: 1;
+      display: flex;
+      margin: 0;
+      padding: clamp(12px, 2.5vw, 32px);      /* a band of wood wall around the board */
+    }
+
+    .board {
+      --bp: 6px;                               /* size of one board pixel */
+      position: relative;
+      flex: 1;
+      min-height: max(480px, calc(100svh - 80px));
+      container-type: size;                    /* pins size themselves from the board (cqw/cqh) */
+      overflow: hidden;
+      border: var(--bp) solid transparent;
+      border-image: url("assets/investigation_board.png") 1 fill / var(--bp) round;
+      image-rendering: pixelated;
+    }
+    body.is-board .board { min-height: 480px; }
+    @media (orientation: portrait) {
+      .view[data-view="home"] .board { min-height: 860px; }   /* a little scrolling on phones */
+    }
+
+    .board__strings {
+      position: absolute;
+      inset: 0;
+      z-index: 5;                              /* red string sits on the top layer, above everything */
+      width: 100%;
+      height: 100%;
+      pointer-events: none;                    /* clicks pass through */
+    }
+
+    /* Anything on the board: --x / --y place its CENTER, as % of the board.
+       On phones (portrait), --mx / --my are used instead when given. */
+    .pin,
+    .note {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    @media (orientation: portrait) {
+      .pin, .note { left: var(--mx, var(--x)); top: var(--my, var(--y)); }
+    }
+
+    /* Polaroid pinned with a pushpin */
+    .pin {
+      --w: min(13cqw, 20cqh);                  /* polaroid width */
+      --t: calc(var(--w) * .4);                /* pushpin size */
+      width: var(--w);
+      margin: calc(var(--w) * -2 / 3) 0 0 calc(var(--w) / -2);
+      font-size: max(14px, calc(var(--w) * .15));
+    }
+    .pin--me { --w: min(22cqw, 30cqh); --t: calc(var(--w) * .34); }
+    @media (orientation: portrait) {
+      .pin     { --w: min(26cqw, 16cqh); }
+      .pin--me { --w: min(44cqw, 30cqh); }
+    }
+
+    .pin__card {
+      position: relative;
+      z-index: 1;
+      display: block;
+      aspect-ratio: 12 / 16;                   /* polaroid_photo.png is 12 x 16 */
+      background: url("assets/polaroid_photo.png") 0 0 / 100% 100% no-repeat;
+      transform: rotate(var(--r, 0deg));
+      transform-origin: 50% 3%;                /* turn around the pushpin */
+      filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .45));
+      transition: transform .1s steps(2);
+    }
+    a.pin:hover .pin__card,
+    a.pin:focus-visible .pin__card,
+    a.pin:hover .pin__paper,
+    a.pin:focus-visible .pin__paper { transform: rotate(0deg); }
+
+    /* the photo sits exactly in the polaroid's 10 x 10 black window, 1px in from the edges */
+    .pin__photo {
+      position: absolute;
+      left: calc(100% / 12);
+      top: calc(100% / 16);
+      width: calc(100% * 10 / 12);
+      height: calc(100% * 10 / 16);
+      object-fit: cover;
+      object-position: 50% 40%;
+      image-rendering: auto;                   /* photos stay smooth */
+    }
+    span.pin__photo {                          /* placeholder until a real <img> is added */
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,.1) 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(0deg, rgba(0,0,0,.1) 0 6px, transparent 6px 12px),
+        var(--c, var(--sky));
+    }
+
+    /* caption in the white strip under the photo */
+    .pin__caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% * 11 / 16);
+      bottom: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 0 6%;
+      font-family: var(--f-body);
+      font-weight: 400;
+      font-size: 1em;
+      line-height: 1;
+      text-align: center;
+    }
+    .pin--me { font-size: max(18px, calc(var(--w) * .17)); }
+
+    /* pushpin: its needle tip (pixel 7.5, 8.5 of 16) lands on the polaroid's top edge */
+    .pin__tack {
+      position: absolute;
+      z-index: 3;
+      width: var(--t);
+      height: var(--t);
+      left: calc(50% - var(--t) * 7.5 / 16);
+      top: calc(var(--w) * 4 / 3 * .03 - var(--t) * 8.5 / 16);
+      pointer-events: none;
+      filter: drop-shadow(2px 3px 0 rgba(20, 10, 4, .35));
+    }
+
+    /* Sticky notes: add class note--yellow / --green / --pink / --purple */
+    .note {
+      --n: min(12cqw, 18cqh);
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: var(--n);
+      height: var(--n);
+      margin: calc(var(--n) / -2) 0 0 calc(var(--n) / -2);
+      padding: calc(var(--n) * .12) calc(var(--n) * .1) calc(var(--n) * .08);
+      font-size: max(15px, calc(var(--n) * .15));
+      background: var(--note) 0 0 / 100% 100% no-repeat;
+      transform: rotate(var(--r, 0deg));
+      filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .4));
+    }
+    @media (orientation: portrait) {
+      .note { --n: min(28cqw, 15cqh); }
+    }
+    .note p {
+      margin: 0;
+      font-size: 1em;
+      line-height: 1.05;
+      text-align: center;
+    }
+    /* label on top, handle underneath; long handles break at <wbr> */
+    .note__label,
+    .note__value { display: block; }
+    .note__label {
+      margin-bottom: .3em;
+      font-size: .85em;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      opacity: .7;
+    }
+    .note__value { overflow-wrap: anywhere; line-height: 1; }
+    .note--title { --n: min(16cqw, 24cqh); }
+    @media (orientation: portrait) {
+      .note--title { --n: min(36cqw, 18cqh); }
+    }
+    .note--title h2 {
+      margin: 0;
+      font-family: var(--f-title);
+      font-size: max(12px, calc(var(--n) * .1));
+      font-weight: 400;
+      line-height: 1.3;
+      text-align: center;
+    }
+    a.note { transition: transform .1s steps(2); }
+    a.note:hover,
+    a.note:focus-visible { transform: rotate(0deg) scale(1.06); z-index: 2; }
+
+    .note--yellow { --note: url("assets/sticky_note_yellow.png"); }
+    .note--green  { --note: url("assets/sticky_note_green.png"); }
+    .note--pink   { --note: url("assets/sticky_note_pink.png"); }
+    .note--purple { --note: url("assets/sticky_note_purple.png"); }
+
+    @media (max-width: 640px) {
+      .board { --bp: 4px; }
+    }
+
+    /* Back button pinned in a board's top-left corner */
+    .board__back {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 6;
+    }
+    .board__back span[aria-hidden] { font-size: 1rem; line-height: 1; }
+
+    /* A sticky note pinned with a pushpin (e.g. the "Projects" hub) */
+    .pin--note {
+      --w: min(16cqw, 24cqh);
+      margin-top: calc(var(--w) / -2);
+    }
+    @media (orientation: portrait) {
+      .pin--note { --w: min(36cqw, 18cqh); }
+    }
+    .pin--note .pin__tack { top: calc(var(--w) * .03 - var(--t) * 8.5 / 16); }
+    .pin__note {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      margin: 0;
+      padding: 12%;
+      font-family: var(--f-title);
+      font-size: max(12px, calc(var(--w) * .1));
+      font-weight: 400;
+      line-height: 1.3;
+      text-align: center;
+      background: var(--note) 0 0 / 100% 100% no-repeat;
+      transform: rotate(var(--r, 0deg));
+      transform-origin: 50% 3%;
+      filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .4));
+    }
+
+    /* a pinned note holding a few lines of body text instead of a title */
+    .pin__note--text {
+      padding: 14% 10% 8%;
+      font-family: var(--f-body);
+      font-size: max(15px, calc(var(--w) * .115));
+      line-height: 1.05;
+    }
+
+    @media (orientation: portrait) {
+      .pin__note--text { font-size: max(13px, calc(var(--w) * .1)); }
+    }
+
+    /* Investigation paper: a pinned sheet holding a label and a handle */
+    .pin--paper { --w: min(8.5cqw, 13cqh); }
+    @media (orientation: portrait) {
+      .pin--paper { --w: min(21cqw, 11cqh); }
+    }
+    .pin__paper {
+      position: relative;
+      z-index: 1;
+      display: block;
+      aspect-ratio: 12 / 16;                   /* investigation_paper.png is 12 x 16 */
+      padding: 24% 9% 8%;
+      font-size: max(14px, calc(var(--w) * .15));
+      line-height: 1;
+      text-align: center;
+      background: url("assets/investigation_paper.png") 0 0 / 100% 100% no-repeat;
+      transform: rotate(var(--r, 0deg));
+      transform-origin: 50% 3%;                /* turn around the pushpin */
+      filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .45));
+      transition: transform .1s steps(2);
+    }
+
+    /* A small sticky note stuck on a polaroid's corner */
+    .pin__sticky {
+      position: absolute;
+      z-index: 1;
+      top: calc(var(--w) * .45);             /* over the photo's edge, clear of the caption */
+      right: calc(var(--w) * -.4);
+      display: grid;
+      place-items: center;
+      width: calc(var(--w) * .62);
+      aspect-ratio: 1;
+      padding: calc(var(--w) * .07);
+      font-size: max(13px, calc(var(--w) * .1));
+      line-height: 1.05;
+      text-align: center;
+      background: var(--note) 0 0 / 100% 100% no-repeat;
+      transform: rotate(var(--sr, 6deg));
+      filter: drop-shadow(2px 3px 0 rgba(20, 10, 4, .4));
+    }
+
+    @media (orientation: portrait) {
+      .pin__sticky { top: calc(var(--w) * .18); }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* ---------- Project pages ---------- */
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .back__arrow { font-size: 1rem; line-height: 1; }
+    .project__title {
+      margin: 0 0 8px;
+      font-family: var(--f-title);
+      font-size: clamp(1.1rem, 3.4vw, 1.7rem);
+      line-height: 1.4;
+    }
+    .project__lede { margin: 0 0 24px; font-size: 1.6rem; line-height: 1.2; }
+    .project__hero {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 16 / 9;
+      margin: 0 0 24px;
+      font-family: var(--f-title);
+      font-size: .7rem;
+      color: rgba(43, 26, 14, .6);
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 8px, transparent 8px 16px),
+        repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 8px, transparent 8px 16px),
+        var(--c, var(--sky));
+      box-shadow: 0 0 0 var(--px) var(--ink);
+    }
+    img.project__hero {
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+      image-rendering: auto;                   /* photos stay smooth */
+    }
+    .project__meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px 24px;
+      margin: 0 0 28px;
+      padding: 14px 16px;
+      background: var(--cream);
+      box-shadow: 0 0 0 var(--px) var(--ink);
+    }
+    .project__meta dt {
+      margin-bottom: 4px;
+      font-family: var(--f-title);
+      font-size: .55rem;
+    }
+    .project__meta dd { margin: 0; }
+    .project h3 {
+      margin: 28px 0 10px;
+      font-family: var(--f-title);
+      font-size: .8rem;
+      line-height: 1.5;
+    }
+    .project p { margin: 0 0 14px; }
+
+    /* ---------- Contact ---------- */
+    .contact__list {
+      display: grid;
+      gap: 16px;
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .contact__list a {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--cream);
+      text-decoration: none;
+      box-shadow: 0 0 0 var(--px) var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .contact__list a:hover { background: #fff; }
+    .contact__icon {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      font-family: var(--f-title);
+      font-size: .6rem;
+      color: var(--cream);
+      background: var(--c, var(--berry));
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+    .contact__label {
+      display: block;
+      font-family: var(--f-title);
+      font-size: .55rem;
+      margin-bottom: 4px;
+    }
+
+    /* =====================================================
+       FOOTER
+       ===================================================== */
+    .footer {
+      padding: 16px 0 22px;
+      text-align: center;
+      font-size: 1.2rem;
+      color: var(--cream);
+      background: var(--ink);
+      box-shadow: 0 calc(var(--px) * -1) 0 0 #000;
+    }
+    .footer p { margin: 0; }
+
+    @media (max-width: 520px) {
+      body { font-size: 1.3rem; }
+      .topbar .wrap { justify-content: center; }
+      .btn { padding: 8px 8px 10px; font-size: .5rem; }
+      .topbar nav { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="topbar__name" href="#home">Ky Kendall</a>
+      <nav aria-label="Main">
+        <a class="btn" href="#about">About</a>
+        <a class="btn" href="#projects">Projects</a>
+        <a class="btn" href="#experience">Experience</a>
+        <a class="btn" href="#recommendations">Recommendations</a>
+        <a class="btn" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ================= HOME ================= -->
+    <section class="view view--board" data-view="home" tabindex="-1" aria-labelledby="home-title">
+      <!-- ============ INVESTIGATION BOARD ============
+           Everything on the board is placed by its CENTER:
+             --x / --y     position on wide screens, as % of the board
+             --mx / --my   position on phones (portrait); optional
+             --r           tilt, e.g. -6deg or 4deg
+           Polaroid pin (a project): copy an <a class="pin"> block.
+             id            a unique name, e.g. "pin-3"
+             href          where it links (a project page, PDF, site...)
+             Replace <span class="pin__photo"> with <img class="pin__photo" src="..." alt="...">
+           Red string: list pin ids in data-connect (space-separated) on either end.
+           Sticky note: copy a <div class="note note--COLOR"> block (yellow, green, pink, purple). -->
+      <div class="board">
+
+        <!-- you, in the middle -->
+        <div class="pin pin--me" id="pin-me" style="--x: 50%; --y: 50%; --mx: 50%; --my: 33%; --r: -2deg"
+             data-connect="pin-1 pin-2 pin-li pin-gh pin-em">
+          <span class="pin__card">
+            <img class="pin__photo" src="assets/mugshot.png" width="798" height="979"
+                 alt="Ky smiling in front of a tree, wearing a denim jacket">
+            <h1 class="pin__caption" id="home-title">Ky Kendall</h1>
+          </span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </div>
+
+        <!-- sticky notes -->
+        <div class="note note--yellow" style="--x: 49%; --y: 15%; --mx: 17%; --my: 11%; --r: 3deg">
+          <p>Human-centered designer?</p>
+        </div>
+        <div class="note note--yellow" style="--x: 56%; --y: 83%; --mx: 50%; --my: 11%; --r: -4deg">
+          <p>Software developer?</p>
+        </div>
+        <a class="note note--yellow" href="#about" style="--x: 37%; --y: 46%; --mx: 14%; --my: 33%; --r: 4deg">
+          <p>Who is he? <br>---></p>
+        </a>
+        <a class="note note--purple" href="#experience" style="--x: 78%; --y: 45%; --mx: 27%; --my: 57%; --r: -3deg">
+          <p>Calling cards</p>
+        </a>
+        <a class="note note--pink" href="#recommendations" style="--x: 23%; --y: 75%; --mx: 27%; --my: 57%; --r: -3deg">
+          <p>Accomplices</p>
+        </a>
+
+        <!-- links to the other boards -->
+        <a class="pin" id="pin-1" href="#projects" style="--x: 89%; --y: 19%; --mx: 83%; --my: 12%; --r: 4deg">
+          <span class="pin__card">
+            <span class="pin__photo" style="--c: var(--sky)" aria-hidden="true"></span>
+            <span class="pin__caption">Projects</span>
+          </span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+        <a class="pin" id="pin-2" href="#experience" style="--x: 92%; --y: 55%; --mx: 86%; --my: 31%; --r: -4deg">
+          <span class="pin__card">
+            <span class="pin__photo" style="--c: var(--amber)" aria-hidden="true"></span>
+            <span class="pin__caption">Experience</span>
+          </span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+
+        <!-- known contacts: the "Known contacts" note in the top-left corner (it opens the Contact page), with three
+             pinned papers around it, each tied to your photo with yarn.
+             Placeholder links: put your real LinkedIn, GitHub and email in the hrefs. -->
+        <a class="pin pin--paper" id="pin-li" href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer"
+           style="--x: 21%; --y: 13%; --mx: 66%; --my: 57%; --r: -3deg">
+          <span class="pin__paper"><span class="note__label">LinkedIn</span><span class="note__value">in/ky-k</span></span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+        <a class="pin pin--paper" id="pin-gh" href="https://github.com/kycreativeworld" target="_blank" rel="noopener noreferrer"
+           style="--x: 21%; --y: 47%; --mx: 27%; --my: 73%; --r: 3deg">
+          <span class="pin__paper"><span class="note__label">GitHub</span><span class="note__value">kycreative<wbr>world</span></span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+        <a class="pin pin--paper" id="pin-em" href="mailto:kylan.s.kendall@gmail.com"
+           style="--x: 8%; --y: 50%; --mx: 66%; --my: 73%; --r: -2deg">
+          <span class="pin__paper"><span class="note__label">Email</span><span class="note__value">kylan.s<wbr>.kendall<wbr>@gmail.com</span></span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+        <a class="note note--green" href="#contact" style="--x: 9%; --y: 22%; --mx: 27%; --my: 57%; --r: 4deg">
+          <p>Known contacts</p>
+        </a>
+
+        <!-- red string is drawn here by the script -->
+        <svg class="board__strings" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT BOARD =================
+         Your photo in the middle, with red string to pinned notes around it.
+         The note text is placeholder: replace it with your own words.
+         To add a note, copy a <div class="pin pin--note"> block, give it a new id,
+         and add that id to data-connect on the photo. -->
+    <section class="view view--board" data-view="about" tabindex="-1" aria-labelledby="about-title">
+      <div class="board">
+        <a class="btn board__back" href="#home"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</a>
+        <h2 class="sr-only" id="about-title">About</h2>
+
+        <div class="pin pin--me" id="about-me" style="--x: 50%; --y: 50%; --mx: 50%; --my: 51%; --r: 2deg"
+             data-connect="about-1 about-2 about-3 about-4">
+          <span class="pin__card">
+            <img class="pin__photo" src="assets/mugshot.png" width="798" height="979"
+                 alt="Ky smiling in front of a tree, wearing a denim jacket">
+            <span class="pin__caption">Ky Kendall</span>
+          </span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </div>
+
+        <div class="pin pin--note" id="about-1" style="--x: 21%; --y: 28%; --mx: 27%; --my: 19%; --r: -4deg">
+          <p class="pin__note pin__note--text note--yellow">I design for people first: how they think, feel, and move through the things I make.</p>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </div>
+        <div class="pin pin--note" id="about-2" style="--x: 79%; --y: 27%; --mx: 73%; --my: 18%; --r: 3deg">
+          <p class="pin__note pin__note--text note--green">I love design that feels warm and familiar, with a little edge.</p>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </div>
+        <div class="pin pin--note" id="about-3" style="--x: 22%; --y: 73%; --mx: 27%; --my: 84%; --r: 3deg">
+          <p class="pin__note pin__note--text note--pink">[Your background: where you study or work, and what you're looking for.]</p>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </div>
+        <div class="pin pin--note" id="about-4" style="--x: 78%; --y: 72%; --mx: 73%; --my: 85%; --r: -3deg">
+          <p class="pin__note pin__note--text note--purple">Skills: user research, visual design, prototyping, front-end code</p>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </div>
+
+        <svg class="board__strings" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <!-- ================= PROJECTS BOARD =================
+         Each project: a pinned polaroid linking to its page, with a sticky note on its corner.
+           --sr            tilt of the corner note
+           note--COLOR     yellow, green, pink or purple
+         To add one, copy an <a class="pin"> block, give it a new id, and add that id
+         to data-connect on your photo (id="proj-me") so the string reaches it. -->
+    <section class="view view--board" data-view="projects" tabindex="-1" aria-labelledby="projects-title">
+      <div class="board">
+        <a class="btn board__back" href="#home"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</a>
+
+        <!-- title note (unpinned) -->
+        <div class="note note--yellow note--title" style="--x: 34%; --y: 25%; --mx: 36%; --my: 21%; --r: -2deg">
+          <h2 id="projects-title">Projects</h2>
+        </div>
+
+        <!-- you, pinned in the top-right corner; the string runs from here to each project -->
+        <div class="pin" id="proj-me" style="--x: 87%; --y: 21%; --mx: 77%; --my: 15%; --r: 4deg"
+             data-connect="proj-1 proj-2 proj-3">
+          <span class="pin__card">
+            <img class="pin__photo" src="assets/mugshot.png" width="798" height="979"
+                 alt="Ky smiling in front of a tree, wearing a denim jacket">
+            <span class="pin__caption">Ky Kendall</span>
+          </span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </div>
+
+        <a class="pin" id="proj-1" href="#project-one" style="--x: 20%; --y: 60%; --mx: 28%; --my: 41%; --r: -5deg; --sr: 7deg">
+          <span class="pin__card">
+            <span class="pin__photo" style="--c: var(--sky)" aria-hidden="true"></span>
+            <span class="pin__caption">Project One</span>
+          </span>
+          <span class="pin__sticky note--pink">One line about this project.</span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+
+        <a class="pin" id="proj-2" href="#project-two" style="--x: 50%; --y: 66%; --mx: 68%; --my: 58%; --r: 3deg; --sr: -6deg">
+          <span class="pin__card">
+            <span class="pin__photo" style="--c: var(--amber)" aria-hidden="true"></span>
+            <span class="pin__caption">Project Two</span>
+          </span>
+          <span class="pin__sticky note--green">One line about this project.</span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+
+        <a class="pin" id="proj-3" href="#project-three" style="--x: 80%; --y: 60%; --mx: 28%; --my: 77%; --r: 6deg; --sr: 5deg">
+          <span class="pin__card">
+            <span class="pin__photo" style="--c: var(--leaf)" aria-hidden="true"></span>
+            <span class="pin__caption">Project Three</span>
+          </span>
+          <span class="pin__sticky note--purple">One line about this project.</span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+
+        <svg class="board__strings" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <!-- ================= EXPERIENCE BOARD =================
+         Empty for now: pin things here the same way as on the other boards. -->
+    <section class="view view--board" data-view="experience" tabindex="-1" aria-labelledby="experience-title">
+      <div class="board">
+        <a class="btn board__back" href="#home"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</a>
+        <h2 class="sr-only" id="experience-title">Experience</h2>
+
+        <svg class="board__strings" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <!-- ================= RECOMMENDATIONS BOARD =================
+         Empty for now: pin things here the same way as on the other boards. -->
+    <section class="view view--board" data-view="recommendations" tabindex="-1" aria-labelledby="recommendations-title">
+      <div class="board">
+        <a class="btn board__back" href="#home"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</a>
+        <h2 class="sr-only" id="recommendations-title">Recommendations</h2>
+
+        <svg class="board__strings" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <!-- ================= PROJECT PAGES =================
+         One <section> per project. Its data-view is the link target:
+         data-view="project-one" is opened by href="#project-one". -->
+    <section class="view panel panel--nailed project" data-view="project-one" tabindex="-1" aria-labelledby="project-one-title">
+      <a class="btn back" href="#projects"><span class="back__arrow" aria-hidden="true">&#9664;&#xFE0E;</span> Back to projects</a>
+      <h2 class="project__title" id="project-one-title">Project One</h2>
+      <p class="project__lede">One sentence on what this project is and why it matters.</p>
+      <!-- Replace with <img class="project__hero" src="assets/..." alt="..."> -->
+      <div class="project__hero" style="--c: var(--sky)" aria-hidden="true">Cover image</div>
+      <dl class="project__meta">
+        <div><dt>Role</dt><dd>Your role</dd></div>
+        <div><dt>Year</dt><dd>2026</dd></div>
+        <div><dt>Tools</dt><dd>Research, UX</dd></div>
+      </dl>
+      <h3>The problem</h3>
+      <p>Who was this for, and what wasn't working for them?</p>
+      <h3>The process</h3>
+      <p>Research, sketches, prototypes, testing: what you did and what you learned along the way.</p>
+      <h3>The outcome</h3>
+      <p>What you made, and how it changed things for the people it was for.</p>
+    </section>
+
+    <section class="view panel panel--nailed project" data-view="project-two" tabindex="-1" aria-labelledby="project-two-title">
+      <a class="btn back" href="#projects"><span class="back__arrow" aria-hidden="true">&#9664;&#xFE0E;</span> Back to projects</a>
+      <h2 class="project__title" id="project-two-title">Project Two</h2>
+      <p class="project__lede">One sentence on what this project is and why it matters.</p>
+      <!-- Replace with <img class="project__hero" src="assets/..." alt="..."> -->
+      <div class="project__hero" style="--c: var(--amber)" aria-hidden="true">Cover image</div>
+      <dl class="project__meta">
+        <div><dt>Role</dt><dd>Your role</dd></div>
+        <div><dt>Year</dt><dd>2026</dd></div>
+        <div><dt>Tools</dt><dd>Branding, Visual</dd></div>
+      </dl>
+      <h3>The problem</h3>
+      <p>Who was this for, and what wasn't working for them?</p>
+      <h3>The process</h3>
+      <p>Research, sketches, prototypes, testing: what you did and what you learned along the way.</p>
+      <h3>The outcome</h3>
+      <p>What you made, and how it changed things for the people it was for.</p>
+    </section>
+
+    <section class="view panel panel--nailed project" data-view="project-three" tabindex="-1" aria-labelledby="project-three-title">
+      <a class="btn back" href="#projects"><span class="back__arrow" aria-hidden="true">&#9664;&#xFE0E;</span> Back to projects</a>
+      <h2 class="project__title" id="project-three-title">Project Three</h2>
+      <p class="project__lede">One sentence on what this project is and why it matters.</p>
+      <!-- Replace with <img class="project__hero" src="assets/..." alt="..."> -->
+      <div class="project__hero" style="--c: var(--leaf)" aria-hidden="true">Cover image</div>
+      <dl class="project__meta">
+        <div><dt>Role</dt><dd>Your role</dd></div>
+        <div><dt>Year</dt><dd>2026</dd></div>
+        <div><dt>Tools</dt><dd>Prototype, Testing</dd></div>
+      </dl>
+      <h3>The problem</h3>
+      <p>Who was this for, and what wasn't working for them?</p>
+      <h3>The process</h3>
+      <p>Research, sketches, prototypes, testing: what you did and what you learned along the way.</p>
+      <h3>The outcome</h3>
+      <p>What you made, and how it changed things for the people it was for.</p>
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+    <!-- Placeholder links: replace with your real email and profiles. -->
+    <section class="view panel panel--nailed contact" data-view="contact" tabindex="-1" aria-labelledby="contact-title">
+      <h2 class="heading" id="contact-title">Contact</h2>
+      <p>Want to team up on a quest? Send a message.</p>
+      <ul class="contact__list">
+        <li>
+          <a href="mailto:you@example.com">
+            <span class="contact__icon" style="--c: var(--berry)" aria-hidden="true">@</span>
+            <span><span class="contact__label">Email</span>you@example.com</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">
+            <span class="contact__icon" style="--c: var(--sky)" aria-hidden="true">in</span>
+            <span><span class="contact__label">LinkedIn</span>linkedin.com/in/your-handle</span>
+          </a>
+        </li>
+        <li>
+          <a href="#contact">
+            <span class="contact__icon" style="--c: var(--leaf)" aria-hidden="true">CV</span>
+            <span><span class="contact__label">Resume</span>Add a link to your resume</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Ky Kendall &middot; Thanks for playing</p>
+  </footer>
+
+  <script>
+    // Show one view at a time, picked by the URL hash (#home, #about, ...).
+    // Without JavaScript, every section shows, stacked.
+    (function () {
+      document.documentElement.classList.add("js");
+      var views = Array.prototype.slice.call(document.querySelectorAll(".view"));
+      var navLinks = document.querySelectorAll(".topbar nav a");
+      var first = true;
+
+      function show() {
+        // Views use data-view, not id, so the browser never jumps to them itself.
+        var id = location.hash.slice(1);
+        var target = views.filter(function (v) { return v.dataset.view === id; })[0];
+        if (!target) { id = "home"; target = views[0]; }
+
+        views.forEach(function (v) { v.hidden = v !== target; });
+        document.body.classList.toggle("is-board", target.classList.contains("view--board"));
+        var section = id.indexOf("project-") === 0 ? "projects" : id;   // project pages light up "Projects"
+        navLinks.forEach(function (a) {
+          if (a.getAttribute("href") === "#" + section) a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        });
+
+        window.scrollTo(0, 0);
+        if (!first) target.focus({ preventScroll: true });
+        first = false;
+      }
+
+      window.addEventListener("hashchange", show);
+      show();
+    })();
+
+    // Red string: tie a string between pins listed in data-connect.
+    // Each end attaches to the pushpin's red head (pixel 11.5, 3.5 of 16),
+    // or to the top middle of the item if it has no pushpin.
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+
+      function el(name, attrs) {
+        var node = document.createElementNS(NS, name);
+        for (var k in attrs) node.setAttribute(k, attrs[k]);
+        return node;
+      }
+
+      function anchor(item, box) {
+        var tack = item.querySelector(".pin__tack");
+        var r = (tack || item).getBoundingClientRect();
+        return tack
+          ? { x: r.left - box.left + r.width * 11.5 / 16, y: r.top - box.top + r.height * 3.5 / 16 }
+          : { x: r.left - box.left + r.width / 2, y: r.top - box.top + 6 };
+      }
+
+      function draw(board) {
+        var svg = board.querySelector(".board__strings");
+        var box = board.getBoundingClientRect();
+        if (!box.width) return;                       // board is hidden right now
+        svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
+        svg.textContent = "";
+
+        board.querySelectorAll("[data-connect]").forEach(function (item) {
+          var from = anchor(item, box);
+          item.dataset.connect.split(/\s+/).forEach(function (id) {
+            var other = id && document.getElementById(id);
+            if (!other || !board.contains(other)) return;
+            var to = anchor(other, box);
+            var dist = Math.hypot(to.x - from.x, to.y - from.y);
+            var cx = (from.x + to.x) / 2, cy = (from.y + to.y) / 2 + dist * 0.08;  // a little slack
+            var d = "M" + from.x + " " + from.y + " Q" + cx + " " + cy + " " + to.x + " " + to.y;
+            svg.appendChild(el("path", { d: d, fill: "none", stroke: "rgba(20,10,4,.35)", "stroke-width": 3, transform: "translate(1.5 2)" }));
+            svg.appendChild(el("path", { d: d, fill: "none", stroke: "#c8202a", "stroke-width": 2.5, "stroke-linecap": "round" }));
+          });
+        });
+      }
+
+      var boards = Array.prototype.slice.call(document.querySelectorAll(".board"));
+      function drawAll() { boards.forEach(draw); }
+
+      // a board redraws when it changes size, including when its screen is shown
+      if (window.ResizeObserver) boards.forEach(function (b) {
+        new ResizeObserver(function () { draw(b); }).observe(b);
+      });
+      window.addEventListener("resize", drawAll);
+      window.addEventListener("load", drawAll);
+      if (document.fonts) document.fonts.ready.then(drawAll);
+      drawAll();
+    })();
+  </script>
+</body>
+</html>
