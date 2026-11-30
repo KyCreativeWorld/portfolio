@@ -279,6 +279,7 @@
       object-position: 50% 40%;
       image-rendering: auto;                   /* photos stay smooth */
     }
+    .pin__photo--pixel { image-rendering: pixelated; object-position: 50% 50%; }
     span.pin__photo {                          /* placeholder until a real <img> is added */
       background:
         repeating-linear-gradient(90deg, rgba(0,0,0,.1) 0 6px, transparent 6px 12px),
@@ -363,6 +364,11 @@
       font-weight: 400;
       line-height: 1.3;
       text-align: center;
+    }
+    /* contact notes: freestanding stickies beside each contact polaroid */
+    .note--contact { --n: min(9cqw, 14cqh); font-size: max(12px, calc(var(--n) * .13)); }
+    @media (orientation: portrait) {
+      .note--contact { --n: min(27cqw, 13cqh); }
     }
     a.note { transition: transform .1s steps(2); }
     a.note:hover,
@@ -469,7 +475,6 @@
     @media (orientation: portrait) {
       .pin__sticky { top: calc(var(--w) * .18); }
     }
-
     .sr-only {
       position: absolute;
       width: 1px;
@@ -650,7 +655,7 @@
         <a class="note note--purple" href="#experience" style="--x: 78%; --y: 45%; --mx: 27%; --my: 57%; --r: -3deg">
           <p>Calling cards</p>
         </a>
-        <a class="note note--pink" href="#recommendations" style="--x: 23%; --y: 75%; --mx: 27%; --my: 57%; --r: -3deg">
+        <a class="note note--pink" href="#recommendations" style="--x: 23%; --y: 83%; --mx: 27%; --my: 57%; --r: -3deg">
           <p>Accomplices</p>
         </a>
 
@@ -670,24 +675,37 @@
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
 
-        <!-- known contacts: the "Known contacts" note in the top-left corner (it opens the Contact page), with three
-             pinned papers around it, each tied to your photo with yarn.
-             Placeholder links: put your real LinkedIn, GitHub and email in the hrefs. -->
+        <!-- known contacts -->
         <a class="pin pin--paper" id="pin-li" href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer"
-           style="--x: 21%; --y: 13%; --mx: 66%; --my: 57%; --r: -3deg">
-          <span class="pin__paper"><span class="note__label">LinkedIn</span><span class="note__value">in/ky-k</span></span>
+           style="--x: 21%; --y: 13%; --mx: 66%; --my: 57%; --r: -3deg" aria-label="LinkedIn: in/ky-k">
+          <span class="pin__card">
+            <img class="pin__photo pin__photo--pixel" src="assets/main page/linkedin.png" width="32" height="32" alt="">
+            <span class="pin__caption">LinkedIn</span>
+          </span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
         <a class="pin pin--paper" id="pin-gh" href="https://github.com/kycreativeworld" target="_blank" rel="noopener noreferrer"
-           style="--x: 21%; --y: 47%; --mx: 27%; --my: 73%; --r: 3deg">
-          <span class="pin__paper"><span class="note__label">GitHub</span><span class="note__value">kycreative<wbr>world</span></span>
+           style="--x: 21%; --y: 47%; --mx: 27%; --my: 73%; --r: 3deg" aria-label="GitHub: kycreativeworld">
+          <span class="pin__card">
+            <img class="pin__photo pin__photo--pixel" src="assets/main page/code_picture.png" width="32" height="32" alt="">
+            <span class="pin__caption">GitHub</span>
+          </span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
         <a class="pin pin--paper" id="pin-em" href="mailto:kylan.s.kendall@gmail.com"
-           style="--x: 8%; --y: 50%; --mx: 66%; --my: 73%; --r: -2deg">
-          <span class="pin__paper"><span class="note__label">Email</span><span class="note__value">kylan.s<wbr>.kendall<wbr>@gmail.com</span></span>
+           style="--x: 8%; --y: 50%; --mx: 66%; --my: 73%; --r: -2deg" aria-label="Email: kylan.s.kendall@gmail.com">
+          <span class="pin__card">
+            <img class="pin__photo pin__photo--pixel" src="assets/main page/email_letter.png" width="32" height="32" alt="">
+            <span class="pin__caption">Email</span>
+          </span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
+        <a class="note note--green note--contact" href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer"
+           style="--x: 27%; --y: 16%; --mx: 82%; --my: 60%; --r: 6deg"><p>linkedin.com/<wbr>in/ky-k</p></a>
+        <a class="note note--green note--contact" href="https://github.com/kycreativeworld" target="_blank" rel="noopener noreferrer"
+           style="--x: 26%; --y: 52%; --mx: 43%; --my: 76%; --r: -5deg"><p>kycreative<wbr>world</p></a>
+        <a class="note note--green note--contact" href="mailto:kylan.s.kendall@gmail.com"
+           style="--x: 14%; --y: 60%; --mx: 82%; --my: 76%; --r: 5deg"><p>kylan.s<wbr>.kendall<wbr>@gmail.com</p></a>
         <a class="note note--green" href="#contact" style="--x: 9%; --y: 22%; --mx: 27%; --my: 57%; --r: 4deg">
           <p>Known contacts</p>
         </a>
