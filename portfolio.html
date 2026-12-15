@@ -7,7 +7,7 @@
   <meta name="description" content="Ky Kendall, a human-centered designer who takes inspiration from classic, fondly-looked-back-on design and adds a little edge.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Caveat:wght@500;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
   <style>
     /* =====================================================
        TOKENS
@@ -255,6 +255,54 @@
       .pin--me { --w: min(44cqw, 30cqh); }
     }
 
+    /* The big landscape sheet on the home board (a sheet of paper turned on its side), holding a picture.
+       --x / --y place its CENTER, like everything else. Pins nested inside use % of the sheet. */
+    .sheet {
+      --sw: min(36cqw, 58cqh);
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      z-index: 1;
+      width: var(--sw);
+      aspect-ratio: 4 / 3;
+      margin: calc(var(--sw) * -3 / 8) 0 0 calc(var(--sw) / -2);
+      background: url("assets/investigation_paper_landscape.png") 0 0 / 100% 100% no-repeat;
+      transform: rotate(var(--r, 0deg));
+      filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .45));
+    }
+    .sheet__picture {
+      position: absolute;
+      left: 5%;
+      top: 3.6%;
+      width: 90%;
+      height: 92.8%;                               /* 110:85 like wc_map.png, so nothing is cropped */
+      object-fit: contain;
+      image-rendering: pixelated;
+      background:                                  /* grey checks until the real picture goes in */
+        repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 6px, transparent 6px 12px),
+        #9aa3ad;
+    }
+    .sheet .pin { --mx: var(--x); --my: var(--y); }       /* nested pins place themselves inside the sheet on phones too */
+    @media (orientation: portrait) {
+      .sheet { --sw: min(88cqw, 62cqh); left: var(--mx, var(--x)); top: var(--my, var(--y)); }
+    }
+
+    .view[data-view="home"] .pin--paper {
+      --w: min(13cqw, 20cqh);
+      --t: calc(var(--w) * .4);
+      font-size: max(14px, calc(var(--w) * .15));
+    }
+    .view[data-view="home"] .note--contact {
+      --n: min(12cqw, 18cqh);
+      font-size: max(15px, calc(var(--n) * .15));
+    }
+    @media (orientation: portrait) {
+      .view[data-view="home"] .board { min-height: 0; height: max(1500px, calc(100svh - 80px)); }
+      .view[data-view="home"] .pin--paper { --w: min(26cqw, 16cqh); }
+      .view[data-view="home"] .note--contact { --n: min(28cqw, 15cqh); }
+    }
+
     .pin__card {
       position: relative;
       z-index: 1;
@@ -282,6 +330,53 @@
       object-position: 50% 40%;
       image-rendering: auto;                   /* photos stay smooth */
     }
+    /* The "Projects" link on the home board: the top of a newspaper (masthead, rule, heading, lines of text)
+       on the projects_news_clipping.png paper, pinned up. */
+    .pin--news {
+      --w: min(25.5cqw, 39cqh);              /* 1.5x the original size */
+      margin-top: calc(var(--w) * -.3);
+      filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .45));
+    }
+    @media (orientation: portrait) {
+      .pin--news { --w: min(38cqw, 23cqh); }
+    }
+    .news {
+      position: relative;
+      z-index: 1;
+      display: block;
+      padding: calc(var(--w) * .07) calc(var(--w) * .07) calc(var(--w) * .1);
+      background: url("assets/projects_news_clipping.png") 0 0 / 100% 100% no-repeat;   /* the image alone: its torn edge stays see-through */
+      image-rendering: pixelated;
+      transform: rotate(var(--r, 0deg));
+      transform-origin: 50% 3%;                  /* turn around the pushpin */
+      transition: transform .1s steps(2);
+    }
+    a.pin:hover .news,
+    a.pin:focus-visible .news { transform: rotate(0deg); }
+    .news img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+    .news__rule {
+      display: block;
+      height: calc(var(--w) * .03);
+      margin: calc(var(--w) * .03) 0;
+      border-block: calc(var(--w) * .01) solid #1f1c18;
+    }
+    .news__heading {
+      display: block;
+      font-family: var(--f-head);
+      font-size: calc(var(--w) * .2);
+      font-weight: 900;
+      line-height: 1;
+      color: #1f1c18;
+    }
+    .news__lines { display: block; margin-top: calc(var(--w) * .06); }
+    .news__lines span {                          /* blank lines of text */
+      display: block;
+      height: calc(var(--w) * .022);
+      margin-bottom: calc(var(--w) * .03);
+      background: rgba(31, 28, 24, .7);
+    }
+    .news__lines span:nth-child(2) { width: 92%; }
+    .news__lines span:nth-child(3) { width: 58%; }
     .pin__photo--pixel { image-rendering: pixelated; object-position: 50% 50%; }
     span.pin__photo {                          /* placeholder until a real <img> is added */
       background:
@@ -561,6 +656,8 @@
       background: #ffe94a;                         /* a yellow highlighter bar */
       box-shadow: 0 .12em 0 #e6c800;               /* darker edge, like pen pressure on the paper */
     }
+    /* no yellow highlighter on the home board's clippings */
+    .view[data-view="home"] .is-d .clip__words { padding: 0; background: none; box-shadow: none; }
 
     .sr-only {
       position: absolute;
@@ -631,6 +728,311 @@
     .project ul { margin: 0 0 14px; padding-left: 1.1em; list-style: square; }
     .project li { margin-bottom: 8px; }
     .project li::marker { color: var(--berry); }
+
+    /* ---------- Project pages: a newspaper taped to the wood ----------
+       Not pixel art: real serif type, newsprint, and red-pen notes in the right margin. */
+    .paper {
+      --paper: #f4efe2;
+      --newsink: #1f1c18;
+      --redpen: #c42b25;
+      --f-mast: "UnifrakturMaguntia", "Old English Text MT", serif;
+      --f-head: "Playfair Display", Georgia, serif;
+      --f-news: "Libre Caslon Text", Georgia, "Times New Roman", serif;
+      --f-hand: "Caveat", "Bradley Hand", cursive;
+
+      position: relative;
+      margin-inline: calc(50% - min(50vw - 16px, 630px));   /* wider than the 820px column, so the index and notes fit */
+      padding: clamp(18px, 4vw, 44px) clamp(16px, 4vw, 48px) clamp(28px, 5vw, 56px);
+      color: var(--newsink);
+      font-family: var(--f-news);
+      font-size: 1.02rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      image-rendering: auto;
+      background:
+        linear-gradient(180deg, transparent 49.7%, rgba(0, 0, 0, .06) 50%, rgba(255, 255, 255, .4) 50.3%, transparent 50.8%),  /* fold crease */
+        radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(150, 120, 60, .18) 100%),                                     /* yellowed edges */
+        var(--paper);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, .25), 0 18px 40px rgba(20, 10, 4, .5);
+    }
+    .paper ::selection { background: #f7d5d0; color: var(--newsink); }
+
+    /* masking tape holding the sheet to the wall */
+    .paper::before,
+    .paper::after {
+      content: "";
+      position: absolute;
+      top: -14px;
+      width: 120px;
+      height: 30px;
+      background: rgba(236, 224, 188, .8);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+      clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 0, 96% 12%, 100% 25%, 96% 40%, 100% 55%, 96% 70%, 100% 85%, 97% 100%,
+                         0 100%, 4% 88%, 0 74%, 4% 60%, 0 46%, 4% 32%, 0 18%);
+    }
+    .paper::before { left: 8%; rotate: -4deg; }
+    .paper::after  { right: 8%; rotate: 5deg; }
+
+    /* masthead */
+    .paper__folio {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 16px;
+      padding-bottom: 6px;
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--newsink);
+    }
+    .paper__back { font-weight: 700; text-decoration: none; }
+    .paper__back:hover { text-decoration: underline; }
+    .paper__name {
+      margin: 12px 0 6px;
+      font-family: var(--f-mast);   /* used only if the masthead image can't load */
+      font-size: clamp(2.4rem, 8vw, 4.6rem);
+      font-weight: 400;
+      line-height: 1;
+      text-align: center;
+    }
+    .paper__name img { display: block; width: min(100%, 726px); height: auto; margin: 0 auto; image-rendering: pixelated; }
+    .paper__dateline {
+      padding: 5px 0;
+      font-size: .74rem;
+      letter-spacing: .14em;
+      text-align: center;
+      text-transform: uppercase;
+      border-top: 4px double var(--newsink);
+      border-bottom: 1px solid var(--newsink);
+    }
+
+    /* article on the left, a blank margin for notes on the right */
+    /* section index | article | margin for notes */
+    .paper__body {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr) clamp(200px, 22%, 250px);
+      grid-template-areas: "toc article notes";
+      align-items: start;
+      gap: 0 clamp(18px, 2.6vw, 32px);
+      margin-top: 24px;
+    }
+    .paper__sections { grid-area: toc; }
+    .paper__article  { grid-area: article; }
+    .paper__notes    { grid-area: notes; }
+
+    /* "In this issue": the section index, filled in from the article's <h3> headings */
+    .paper__sections {
+      position: sticky;
+      top: 100px;                              /* stays in view below the top bar */
+      padding: 8px clamp(14px, 2vw, 24px) 10px 0;
+      border-top: 4px double var(--newsink);
+      border-right: 1px solid rgba(31, 28, 24, .5);
+    }
+    .paper__sections-title {
+      margin: 0 0 8px;
+      font-family: var(--f-head);
+      font-size: .78rem;
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .paper__sections ol { margin: 0; padding: 0; list-style: none; }
+    .paper__sections li { border-top: 1px solid rgba(31, 28, 24, .25); }
+    .paper__sections button {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      width: 100%;
+      padding: 7px 0;
+      font: inherit;
+      font-size: .92rem;
+      line-height: 1.3;
+      text-align: left;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+    .paper__sections button::after {           /* dotted leader to the page number */
+      content: "";
+      flex: 1;
+      min-width: 8px;
+      border-bottom: 1px dotted rgba(31, 28, 24, .5);
+      order: 1;
+    }
+    .paper__sections-page { order: 2; font-size: .75rem; letter-spacing: .06em; }
+    .paper__sections button:hover .paper__sections-name {
+      text-decoration: underline;
+      text-decoration-color: var(--redpen);
+      text-decoration-thickness: 2px;
+    }
+    .paper__columns h3 { scroll-margin-top: 100px; }
+    .paper__columns h3:focus { outline: none; }
+
+    /* medium screens: the index becomes a row across the top */
+    @media (max-width: 1040px) {
+      .paper__body {
+        grid-template-columns: minmax(0, 1fr) clamp(190px, 27%, 250px);
+        grid-template-areas: "toc toc" "article notes";
+      }
+      .paper__sections {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 18px;
+        margin-bottom: 22px;
+        padding: 6px 0;
+        border-top: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--newsink);
+      }
+      .paper__sections-title { margin: 0; }
+      .paper__sections ol { display: flex; flex-wrap: wrap; gap: 0 18px; }
+      .paper__sections li { border-top: 0; }
+      .paper__sections button { width: auto; padding: 4px 0; }
+      .paper__sections button::after { display: none; }
+      .paper__sections-page { display: none; }
+    }
+    .paper__article {
+      padding-right: clamp(18px, 3vw, 36px);
+      border-right: 1px solid rgba(31, 28, 24, .5);
+    }
+    .paper__headline {
+      margin: 0 0 8px;
+      font-family: var(--f-head);
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -.01em;
+    }
+    .paper__deck { margin: 0 0 14px; font-size: 1.2rem; font-style: italic; line-height: 1.4; }
+    .paper__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 22px;
+      margin: 0 0 18px;
+      padding: 7px 0;
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      border-block: 1px solid var(--newsink);
+    }
+    .paper__meta div { display: flex; gap: 6px; }
+    .paper__meta dt { font-weight: 700; }
+    .paper__meta dd { margin: 0; }
+    .paper__photo { margin: 0 0 22px; }
+    .paper__photo > img,
+    .paper__placeholder {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border: 1px solid var(--newsink);
+    }
+    .paper__placeholder {                       /* halftone dots until a real photo goes in */
+      display: grid;
+      place-items: center;
+      font-family: var(--f-head);
+      font-style: italic;
+      color: rgba(31, 28, 24, .6);
+      background: radial-gradient(circle, rgba(31, 28, 24, .28) 1.2px, transparent 1.6px) 0 0 / 6px 6px, #d9d3c3;
+    }
+    .paper__photo figcaption { margin-top: 6px; font-size: .82rem; font-style: italic; line-height: 1.4; }
+    .paper__columns h3 {                        /* one reading column, like a page of the paper */
+      margin: 26px 0 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(31, 28, 24, .35);
+      font-family: var(--f-head);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .paper__columns h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+    .paper__columns p { margin: 0 0 16px; text-align: justify; hyphens: auto; }
+    .paper__figure { margin: 0 0 16px; break-inside: avoid; }
+    .paper__figure img { display: block; width: 100%; height: auto; border: 1px solid var(--newsink); }
+    .paper__figure figcaption { margin-top: 4px; font-size: .78rem; font-style: italic; line-height: 1.35; }
+    .paper__columns a { color: inherit; text-decoration: underline; text-decoration-color: var(--redpen); text-underline-offset: .15em; }
+    .paper__columns > p:first-of-type::first-letter {   /* drop cap */
+      float: left;
+      margin: .06em .08em 0 0;
+      font-family: var(--f-head);
+      font-size: 3.4em;
+      font-weight: 900;
+      line-height: .8;
+    }
+
+    /* red-pen marks you can put on any word in the article */
+    .ink-underline {
+      padding-bottom: .12em;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6 C 25 2.5, 50 8.5, 99 3.5' stroke='%23c42b25' stroke-width='2.2' fill='none' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left bottom / 100% .45em no-repeat;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .ink-circle { position: relative; white-space: nowrap; }
+    .ink-circle::after {
+      content: "";
+      position: absolute;
+      inset: -.15em -.4em -.1em;
+      border: 2px solid var(--redpen);
+      border-radius: 48% 52% 45% 55% / 58% 44% 60% 40%;
+      rotate: -3deg;
+      pointer-events: none;
+    }
+
+    /* the handwritten notes */
+    .paper__notes {
+      padding-top: 4px;
+      font-family: var(--f-hand);
+      font-size: 1.55rem;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--redpen);
+    }
+    .margin-note { margin: 0 0 1.6em; rotate: -2deg; }
+    /* each note sits a little differently, so they read as scribbled in, not typeset */
+    .margin-note:nth-child(3n+2) { margin-left: 1.1em; rotate: 2.5deg; }
+    .margin-note:nth-child(3n)   { margin-left: .3em; margin-top: 2.4em; rotate: -.5deg; }
+    .margin-note:nth-child(4n)   { margin-left: 1.6em; rotate: -3.5deg; }
+    .margin-note:first-child     { margin-top: 3.5em; }
+    .margin-note strong { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+    .margin-note--arrow::before {                     /* a hand-drawn arrow pointing back at the article */
+      content: "";
+      display: block;
+      width: 64px;
+      height: 30px;
+      margin: 0 0 2px -.4em;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 30'%3E%3Cg stroke='%23c42b25' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M60 27 C 48 8, 26 6, 5 12'/%3E%3Cpath d='M14 5 L 5 12 L 14 18'/%3E%3C/g%3E%3C/svg%3E") 0 0 / contain no-repeat;
+    }
+
+    /* Notes pinned beside the words they are about (the script sets each note's top and draws the arrow) */
+    .paper__body { position: relative; }
+    .paper__arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+    .paper__arrows path { fill: none; stroke: var(--redpen); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .note-target {                              /* padding enlarges the hover area; the negative margin keeps the text where it was */
+      padding: .3em .25em;
+      margin: 0 -.25em;
+      border-radius: 3px;
+      background: rgba(196, 43, 37, .09);
+      transition: background-color .15s;
+    }
+    .note-target:hover { background: rgba(196, 43, 37, .22); }
+    .paper__notes.is-pinned { position: relative; align-self: stretch; font-size: 1.35rem; }
+    .paper__notes.is-pinned .margin-note { position: absolute; left: 0; right: 0; margin: 0; padding-left: 8px; }
+    .paper__notes.is-pinned .margin-note--arrow::before { display: none; }
+
+    @media (max-width: 760px) {
+      .paper__body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "toc" "article" "notes"; }
+      .paper__article { padding-right: 0; border-right: 0; }
+      .paper__notes {                          /* the notes move below the article */
+        margin-top: 12px;
+        padding-top: 18px;
+        border-top: 1px dashed rgba(31, 28, 24, .4);
+      }
+      .margin-note:first-child { margin-top: 0; }
+      .margin-note--arrow::before { display: none; }
+    }
 
     /* ---------- Contact ---------- */
     .contact__list {
@@ -721,8 +1123,8 @@
            Sticky note: copy a <div class="note note--COLOR"> block (yellow, green, pink, purple). -->
       <div class="board">
 
-        <!-- you, in the middle -->
-        <div class="pin pin--me" id="pin-me" style="--x: 50%; --y: 50%; --mx: 50%; --my: 33%; --r: -2deg"
+        <!-- you, in the middle (click for the About page) -->
+        <a class="pin pin--me" id="pin-me" href="#about" style="--x: 50%; --y: 50%; --mx: 50%; --my: 69%; --r: -2deg"
              data-connect="pin-1 pin-2 pin-li pin-gh pin-em">
           <span class="pin__card">
             <img class="pin__photo" src="assets/mugshot.png" width="798" height="979"
@@ -730,83 +1132,95 @@
             <h1 class="pin__caption" id="home-title">Ky Kendall</h1>
           </span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+
+        <!-- the big landscape sheet on the left, with the three contact polaroids pinned across its bottom.
+             Their --x / --y are % of the SHEET (not the board). To change the picture, replace the
+             <span class="sheet__picture"> with <img class="sheet__picture" src="..." alt="...">. -->
+        <div class="sheet" style="--x: 21%; --y: 46%; --mx: 50%; --my: 20.5%; --r: -1.5deg">
+          <img class="sheet__picture" src="assets/wc_map.png" alt="Map of Whitman College">
+          <a class="pin pin--paper" id="pin-li" href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer"
+             style="--x: 50%; --y: calc(94% + var(--w) * 2 / 3); --r: 3deg" aria-label="LinkedIn: in/ky-k">
+            <span class="pin__card">
+              <img class="pin__photo pin__photo--pixel" src="assets/main page/linkedin.png" width="32" height="32" alt="">
+              <span class="pin__caption">LinkedIn</span>
+            </span>
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+          </a>
+          <a class="pin pin--paper" id="pin-gh" href="https://github.com/kycreativeworld" target="_blank" rel="noopener noreferrer"
+             style="--x: 2%; --y: 85%; --r: -3deg" aria-label="GitHub: kycreativeworld">
+            <span class="pin__card">
+              <img class="pin__photo pin__photo--pixel" src="assets/main page/code_picture.png" width="32" height="32" alt="">
+              <span class="pin__caption">GitHub</span>
+            </span>
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+          </a>
+          <a class="pin pin--paper" id="pin-em" href="mailto:kylan.s.kendall@gmail.com"
+             style="--x: 102%; --y: 68%; --r: 2deg" aria-label="Email: kylan.s.kendall@gmail.com">
+            <span class="pin__card">
+              <img class="pin__photo pin__photo--pixel" src="assets/main page/email_letter.png" width="32" height="32" alt="">
+              <span class="pin__caption">Email</span>
+            </span>
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+          </a>
         </div>
 
+        <!-- contact sticky notes, one under each polaroid -->
+        <a class="note note--green note--contact" href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer"
+           style="--x: 31%; --y: 90%; --mx: 50%; --my: 45.5%; --r: -4deg"><p>linkedin.com/<wbr>in/ky-k</p></a>
+        <a class="note note--green note--contact" href="https://github.com/kycreativeworld" target="_blank" rel="noopener noreferrer"
+           style="--x: 7%; --y: 35%; --mx: 17%; --my: 28.5%; --r: 5deg"><p>kycreative<wbr>world</p></a>
+        <a class="note note--green note--contact" href="mailto:kylan.s.kendall@gmail.com"
+           style="--x: 33.5%; --y: 21%; --mx: 83%; --my: 28.5%; --r: 4deg"><p>kylan.s<wbr>.kendall<wbr>@gmail.com</p></a>
+
         <!-- sticky notes -->
-        <div class="note note--yellow" style="--x: 49%; --y: 15%; --mx: 17%; --my: 11%; --r: 3deg">
-          <p>Human-centered designer?</p>
-        </div>
-        <div class="note note--yellow" style="--x: 56%; --y: 83%; --mx: 50%; --my: 11%; --r: -4deg">
-          <p>Software developer?</p>
-        </div>
-        <a class="note note--yellow" href="#about" style="--x: 37%; --y: 46%; --mx: 14%; --my: 33%; --r: 4deg">
-          <p>Who is he? <br>---></p>
+        <a class="note note--green" href="#contact" style="--x: 7%; --y: 11%; --mx: 17%; --my: 5.5%; --r: 3deg">
+          <p>Known contacts</p>
         </a>
-        <a class="note note--purple" href="#experience" style="--x: 78%; --y: 45%; --mx: 27%; --my: 57%; --r: -3deg">
-          <p>Calling cards</p>
+        <a class="note note--yellow" href="#about" style="--x: 60%; --y: 47%; --mx: 83%; --my: 75%; --r: 3deg">
+          <p>Who is he? <br><---</p>
         </a>
-        <a class="note note--pink" href="#recommendations" style="--x: 23%; --y: 83%; --mx: 27%; --my: 57%; --r: -3deg">
+        <a class="note note--pink" href="#recommendations" style="--x: 66%; --y: 12%; --mx: 83%; --my: 5.5%; --r: 3deg">
           <p>Accomplices</p>
         </a>
-       
-        <!-- newspaper clippings: data-random gives each line a random opening + a random ending, picked in the
-             script below. The text here is what shows without JavaScript. -->
-        <p class="clip" data-random style="--x: 80%; --y: 75%; --mx: 50%; --my: 86%; --r: -3deg" aria-hidden="true">
+        <a class="note note--purple" href="#experience" style="--x: 74%; --y: 68%; --mx: 50%; --my: 5.5%; --r: -3deg">
+          <p>Calling cards</p>
+        </a>
+
+        <!-- newspaper clippings. The first two have fixed words; the others (data-random) get a random opening +
+             a random ending, picked in the script below. The text here is what shows without JavaScript. -->
+        <p class="clip" style="--x: 21%; --y: 19%; --mx: 50%; --my: 10.6%; --r: -3deg">
+          <span class="clip__bit is-c">was seen at</span>
+        </p>
+        <p class="clip" style="--x: 53%; --y: 23%; --mx: 50%; --my: 50.5%; --r: -2deg">
+          <span class="clip__bit">Software developer</span>
+        </p>
+        <p class="clip" style="--x: 49%; --y: 78%; --mx: 50%; --my: 84%; --r: 2deg">
+          <span class="clip__bit">Human-centered designer</span>
+        </p>
+        <p class="clip" data-random style="--x: 83%; --y: 84%; --mx: 50%; --my: 90%; --r: -3deg" aria-hidden="true">
           <span class="clip__bit">For years,</span><span class="clip__bit">the story began.</span>
         </p>
-        <p class="clip" data-random style="--x: 79%; --y: 90%; --mx: 50%; --my: 93%; --r: 2deg" aria-hidden="true">
+        <p class="clip" data-random style="--x: 82%; --y: 92%; --mx: 50%; --my: 96%; --r: 2deg" aria-hidden="true">
           <span class="clip__bit">After hard work,</span><span class="clip__bit">it all came together.</span>
         </p>
 
         <!-- links to the other boards -->
-        <a class="pin" id="pin-1" href="#projects" style="--x: 89%; --y: 19%; --mx: 83%; --my: 12%; --r: 4deg">
-          <span class="pin__card">
-            <span class="pin__photo" style="--c: var(--sky)" aria-hidden="true"></span>
-            <span class="pin__caption">Projects</span>
+        <a class="pin pin--news" id="pin-1" href="#projects" style="--x: 86%; --y: 19%; --mx: 27%; --my: 56.5%; --r: 4deg" aria-label="Projects">
+          <span class="news">
+            <img src="assets/project%20pages/The%20Kendall%20Times.png" alt="The Kendall Times" onerror="this.replaceWith(this.alt)">
+            <span class="news__rule"></span>
+            <span class="news__heading">Projects</span>
+            <span class="news__lines"><span></span><span></span><span></span></span>
           </span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
-        <a class="pin" id="pin-2" href="#experience" style="--x: 92%; --y: 55%; --mx: 86%; --my: 31%; --r: -4deg">
+        <a class="pin" id="pin-2" href="#experience" style="--x: 89%; --y: 55%; --mx: 83%; --my: 57%; --r: -4deg">
           <span class="pin__card">
             <span class="pin__photo" style="--c: var(--amber)" aria-hidden="true"></span>
             <span class="pin__caption">Experience</span>
           </span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </a>
-
-        <!-- known contacts -->
-        <a class="pin pin--paper" id="pin-li" href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer"
-           style="--x: 21%; --y: 13%; --mx: 66%; --my: 57%; --r: -3deg" aria-label="LinkedIn: in/ky-k">
-          <span class="pin__card">
-            <img class="pin__photo pin__photo--pixel" src="assets/main page/linkedin.png" width="32" height="32" alt="">
-            <span class="pin__caption">LinkedIn</span>
-          </span>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </a>
-        <a class="pin pin--paper" id="pin-gh" href="https://github.com/kycreativeworld" target="_blank" rel="noopener noreferrer"
-           style="--x: 21%; --y: 47%; --mx: 27%; --my: 73%; --r: 3deg" aria-label="GitHub: kycreativeworld">
-          <span class="pin__card">
-            <img class="pin__photo pin__photo--pixel" src="assets/main page/code_picture.png" width="32" height="32" alt="">
-            <span class="pin__caption">GitHub</span>
-          </span>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </a>
-        <a class="pin pin--paper" id="pin-em" href="mailto:kylan.s.kendall@gmail.com"
-           style="--x: 8%; --y: 50%; --mx: 66%; --my: 73%; --r: -2deg" aria-label="Email: kylan.s.kendall@gmail.com">
-          <span class="pin__card">
-            <img class="pin__photo pin__photo--pixel" src="assets/main page/email_letter.png" width="32" height="32" alt="">
-            <span class="pin__caption">Email</span>
-          </span>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </a>
-        <a class="note note--green note--contact" href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer"
-           style="--x: 27%; --y: 16%; --mx: 82%; --my: 60%; --r: 6deg"><p>linkedin.com/<wbr>in/ky-k</p></a>
-        <a class="note note--green note--contact" href="https://github.com/kycreativeworld" target="_blank" rel="noopener noreferrer"
-           style="--x: 26%; --y: 52%; --mx: 43%; --my: 76%; --r: -5deg"><p>kycreative<wbr>world</p></a>
-        <a class="note note--green note--contact" href="mailto:kylan.s.kendall@gmail.com"
-           style="--x: 14%; --y: 60%; --mx: 82%; --my: 76%; --r: 5deg"><p>kylan.s<wbr>.kendall<wbr>@gmail.com</p></a>
-        <a class="note note--green" href="#contact" style="--x: 9%; --y: 22%; --mx: 27%; --my: 57%; --r: 4deg">
-          <p>Known contacts</p>
         </a>
 
         <!-- red string is drawn here by the script -->
@@ -884,9 +1298,9 @@
         <a class="pin" id="proj-1" href="#project-one" style="--x: 20%; --y: 60%; --mx: 28%; --my: 41%; --r: -5deg; --sr: 7deg">
           <span class="pin__card">
             <span class="pin__photo" style="--c: var(--sky)" aria-hidden="true"></span>
-            <span class="pin__caption">Project One</span>
+            <span class="pin__caption">Reusing Your Whit</span>
           </span>
-          <span class="pin__sticky note--pink">One line about this project.</span>
+          <span class="pin__sticky note--pink" style="right: calc(var(--w) * -.65)">Designing an on-campus thrift store.</span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
 
@@ -941,15 +1355,12 @@
         <!-- pinned notes -->
         <div class="pin pin--note" id="exp-skills" style="--x: 31%; --y: 30%; --mx: 28%; --my: 29%; --r: 3deg">
           <p class="pin__note pin__note--text note--pink">Skills: Python, C++, Stable Diffusion, LLMs, Premiere Pro, Canva</p>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </div>
         <div class="pin pin--note" id="exp-edu" style="--x: 69%; --y: 27%; --mx: 72%; --my: 21%; --r: -2deg">
           <p class="pin__note pin__note--text note--green">B.A. Computer Science, Whitman College (expected 2029)</p>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </div>
         <div class="pin pin--note" id="exp-extra" style="--x: 87%; --y: 30%; --mx: 72%; --my: 35.5%; --r: 4deg">
           <p class="pin__note pin__note--text note--purple">ACM Club Secretary. Theater acting &amp; scriptwriting.</p>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </div>
 
         <!-- jobs -->
@@ -1008,63 +1419,214 @@
     </section>
 
     <!-- ================= PROJECT PAGES =================
-         One <section> per project. Its data-view is the link target:
-         data-view="project-one" is opened by href="#project-one". -->
-    <section class="view panel panel--nailed project" data-view="project-one" tabindex="-1" aria-labelledby="project-one-title">
-      <a class="btn back" href="#projects"><span class="back__arrow" aria-hidden="true">&#9664;&#xFE0E;</span> Back to projects</a>
-      <h2 class="project__title" id="project-one-title">Project One</h2>
-      <p class="project__lede">One sentence on what this project is and why it matters.</p>
-      <!-- Replace with <img class="project__hero" src="assets/..." alt="..."> -->
-      <div class="project__hero" style="--c: var(--sky)" aria-hidden="true">Cover image</div>
-      <dl class="project__meta">
-        <div><dt>Role</dt><dd>Your role</dd></div>
-        <div><dt>Year</dt><dd>2026</dd></div>
-        <div><dt>Tools</dt><dd>Research, UX</dd></div>
-      </dl>
-      <h3>The problem</h3>
-      <p>Who was this for, and what wasn't working for them?</p>
-      <h3>The process</h3>
-      <p>Research, sketches, prototypes, testing: what you did and what you learned along the way.</p>
-      <h3>The outcome</h3>
-      <p>What you made, and how it changed things for the people it was for.</p>
+         One <section> per project, styled as a newspaper. Its data-view is the link target:
+         data-view="project-one" is opened by href="#project-one".
+         The article is on the left; the handwritten notes are in the <aside> on the right. -->
+    <section class="view paper" data-view="project-one" tabindex="-1" aria-labelledby="project-one-title">
+      <header>
+        <div class="paper__folio">
+          <a class="paper__back" href="#projects">&larr; Back to projects</a>
+          <span>Vol. I &middot; No. 1</span>
+          <span>Price: one interview</span>
+        </div>
+        <p class="paper__name"><img src="assets/project%20pages/The%20Kendall%20Times.png" alt="The Kendall Times" onerror="this.replaceWith(this.alt)"></p>
+        <p class="paper__dateline">Walla Walla, WA &middot; Projects Edition</p>
+      </header>
+
+      <div class="paper__body">
+        <!-- Section index: built automatically from the <h3> headings in the article below. -->
+        <nav class="paper__sections" aria-label="Sections">
+          <p class="paper__sections-title">In this issue</p>
+          <ol></ol>
+        </nav>
+
+        <article class="paper__article">
+          <h2 class="paper__headline" id="project-one-title">REUSING YOUR WHIT (CLASS PROJECT)</h2>
+          <p class="paper__deck">During Whitman College’s Human-Centered Design 101: Introduction to Human-Centered Design, I was put on a team focused on finding a way to make Whitman College <span class="ink-underline">more environmentally sustainable</span>.</p>
+          <dl class="paper__meta">
+            <div><dt>Role</dt><dd>Web designer</dd></div>
+            <div><dt>Year</dt><dd>2026</dd></div>
+            <div><dt>Tools</dt><dd>Visual Studio Code, Claude Code</dd></div>
+          </dl>
+          <div class="paper__columns">
+            <h3>Introduction</h3>
+            <p>During Whitman College’s Human-Centered Design 101: Introduction to Human-Centered Design, Professor Michael Janning, a professor of Sociology and Co-Director of Human-Centered Design, split the class into teams, each focusing on a different topic. My team, consisting of Jordyn Winkler, Haru Komatsu, and I, was the <span class="note-target" data-note="1">environmental sustainability group</span>.</p>
+
+            <h3>Jumping the Gun</h3>
+            <p>We began by narrowing our focus from environmental sustainability to a specific area of sustainability to improve. After discussion, we decided to work on either food waste or overconsumption.</p>
+            <p>My team thought that food waste would be a good option to consider since there were groups on campus already calling for a revision of the cafeteria in order to reduce food waste. Additionally, we thought that since college groups a lot of people together and many of them eat at one location, it would be a good idea to make sure the location was environmentally friendly.</p>
+            <p>We began brainstorming and came to the consensus that our first idea to research should be “what if we changed the cafeteria from having employees serving you to having you serve yourself?” Our idea was that if students served themselves, they might only serve themselves what they need, rather than being served a consistent amount of food that might be more than a student wants to eat. Although we thought this idea would be interesting to research, our consensus was that it was too big of an idea for the scope of our project.</p>
+            <p>After realizing that food waste might be out of scope, we decided to look at overconsumption as a possible focus for our project. Our thoughts, which were somewhat informed by our own experience, were that college students come to college and need to buy <span class="note-target" data-note="2">a bunch of things</span> for their dorm rooms and studies that they are likely to get rid of by the time they are graduating. We spoke with Professor Janning and she said that when the graduating students were packing up at the end of the year, the dumpsters filled up with items they didn’t need anymore. This confirmed our thoughts.</p>
+            <p>Quickly, we, partially my team but definitely me, were envisioning the idea of an on campus thrift store. As we were daydreaming about how nice it would be to have a place to buy clothes and random college items for cheap, Professor Janning reminded us that we need to do research before ideating. We quickly changed tack and started writing empathetic interview questions focused on what we called “college-specific items,” reusable items that students buy specifically for college.</p>
+
+            <h3>Interviews</h3>
+            <p>Next, we performed six empathetic interviews in order to understand, in a more formal way, how college students view college-specific items.</p>
+            <p>I performed two interviews and during the interviews I found, and my teammates later confirmed, that clothes had the highest turnover out of all items. Across the interviews, people valued the idea of having a more affordable way to get college-specific items, but some expressed concern about the idea of having to wait until they are already at college to buy these items and some expressed that they don’t thrift.</p>
+            <p>Our interviews led us to create this “How Might We…” question: how might we design and operate an on-campus thrift / donation center for Whitman college students and community members in Walla Walla so that overconsumption, affordability, and accessibility is satisfied?</p>
+
+            <h3>Ideation</h3>
+            <p>Once we had the information from the interviews, we discussed our findings before moving on to brainstorming.</p>
+            <p>We decided to <span class="note-target" data-note="3">pursue the idea of a thrift store</span>. Additionally, we wanted to address some of the worries from people we interviewed. We addressed the issue of having to wait until being at college to know what items you can buy at the thrift store by deciding to have a website where students can buy items to be picked up when they arrive. To address the issue of some people not liking thrifting, we decided that it would be best to have the store be <span class="note-target" data-note="4">Whitman College branded</span> to make it more appealing and familiar to non-thrifters. To further cater towards non-thrifters, we decided to add changing rooms, making the thrift store feel more like a retail store.</p>
+
+            <h3>Prototyping</h3>
+            <p>In order to test our idea, we needed to make a prototype that fully encapsulated our idea. To do that, we decided to divide and conquer by splitting our idea into three prototypes and each taking one part: the prototype business model, the physical model, and the mock website.</p>
+            <p>I tackled the mock website. I built the prototype by designing prompts to guide Claude Code in coding the website. First, I specified that I wanted it to <span class="note-target" data-note="5">look like the Whitman College website</span> and I described what I wanted on each page.</p>
+            <figure class="paper__figure">
+              <img src="assets/project%20pages/Reusing%20Your%20Whit/Main%20Page%20Top%20Final%20Product.png" alt="Top of the mock website’s main page" loading="lazy">
+              <figcaption>The mock website’s main page.</figcaption>
+            </figure>
+            <p>Second, I created a list of features I wanted to have on the shop page. The features included <span class="note-target" data-note="6">filters</span>, a search bar, <span class="note-target" data-note="7">a fake purchasing screen</span>, and <span class="note-target" data-note="8">a connection to a Google Sheet</span> to allow items to be <span class="note-target" data-note="9">shared across any device</span>.</p>
+            <figure class="paper__figure">
+              <img src="assets/project%20pages/Reusing%20Your%20Whit/Shop%20Page%20Top%20Final%20Product.png" alt="Top of the mock website’s shop page" loading="lazy">
+              <figcaption>The shop page.</figcaption>
+            </figure>
+            <p>During this process, my team spoke with a few people associated with Whitman College. One of those people suggested that we should add an interview outfit rental system so that students can dress professionally for an interview without having to own the outfit themselves. We thought that having outfit rentals was an interesting idea and we quickly realized its sustainability benefits too. By having a rental system, people who have professional outfits that they don’t need anymore would have a way to sell their outfits knowing that they will be used. Additionally, students wouldn’t need to buy their own professional outfits and could instead use recycled outfits, further reducing overconsumption.</p>
+            <figure class="paper__figure">
+              <img src="assets/project%20pages/Reusing%20Your%20Whit/Rentals%20Page%20Top%20Final%20Product.png" alt="Top of the mock website’s rentals page" loading="lazy">
+              <figcaption>The outfit rentals page.</figcaption>
+            </figure>
+            <p>To implement the professional outfit rental system, I prompted Claude Code to <span class="note-target" data-note="10">create another page</span>. Initially, this page used the same Google Sheet database, so I updated the App Script of the Sheet so that the pages would have separate databases. I designed the mock rent button to allow the user to choose a <span class="note-target" data-note="11">pick up and drop off time</span>. When I first added the rent button, the rentals cost nothing, but since I had the system in place I started thinking about how much a rental should cost. I decided that it would make sense if the price is by outfit rather than by piece, so I made the price <span class="note-target" data-note="12">$20 for a full outfit</span>. I counted an outfit as a top, a bottom, shoes, and an accessory. For items like a dress or full suit, I counted those as a top and bottom. Additionally, to allow people to rent more items, I adjusted the price to be $20 plus $5 for each extra item. I guided Claude Code to <span class="note-target" data-note="13">add tags to different types of items</span> so that users could see what an item counts as. I also had Claude track the items and charge the user based on what items they add to the rental cart.</p>
+            <p>After we had made some progress on our prototypes, we decided to look at accessibility. To accommodate <span class="note-target" data-note="14">older community members</span>, we added benches around the store and in the changing rooms, allowing them to sit and rest. Another reason we chose to use Whitman College colors is to accommodate <span class="note-target" data-note="15">color blind visitors</span>. Finally, we made sure the whole store was <span class="note-target" data-note="16">wheelchair accessible</span> by having wide doors, wide pathways between shelves and clothing racks, and large fitting rooms.</p>
+
+            <h3>Final Product</h3>
+            <p>The final product was a business model detailing the operations of the thrift store, a physical model that showed the layout and interior features, and a mock website that provided a look at how a customer would interact with the store.</p>
+            <p>Mock website link: <a href="https://kycreativeworld.github.io/reusing_your_whit/" target="_blank" rel="noopener">kycreativeworld.github.io/reusing_your_whit</a></p>
+
+            <h3>Reflection</h3>
+            <p>Overall, this project went smoothly and I think <span class="note-target" data-note="17">we made a good prototype</span>. That being said, there are a few things I would do differently next time. First, I would’ve followed Professor Janning’s advice from the beginning and focused on the research before ideating. Second, testing the thrift store, both the physical and digital stores, would have been useful to get user feedback. We had the idea of setting up a room to act as the thrift store, then we would have students interact with the mock store and give us feedback about the experience. Additionally, I would have liked to put the mock website through user testing in order to improve the ease of use. Third, I would have liked to find a way to start a <span class="note-target" data-note="18">mini version of the thrift store</span> on campus, allowing us to get real user feedback and possibly grow it into what we envisioned it to be during this project.</p>
+          </div>
+        </article>
+
+        <!-- Handwritten notes: the parenthetical asides from the write-up, in order. -->
+        <aside class="paper__notes" aria-label="Handwritten notes">
+          <p class="margin-note margin-note--arrow" data-for="1">Our goal was to find a way to make Whitman College more environmentally sustainable</p>
+          <p class="margin-note margin-note--arrow" data-for="2">ex: plastic bins</p>
+          <p class="margin-note margin-note--arrow" data-for="3">Although we had already discussed the idea</p>
+          <p class="margin-note margin-note--arrow" data-for="4">In terms of the color scheme and cleanliness</p>
+          <p class="margin-note margin-note--arrow" data-for="5">Using pantones that Professor Janning provided our team</p>
+          <p class="margin-note margin-note--arrow" data-for="6">Filters by size, color, type, etc.</p>
+          <p class="margin-note margin-note--arrow" data-for="7">The fake purchasing screen shows what the experience would be like</p>
+          <p class="margin-note margin-note--arrow" data-for="8">Using Google’s App Script</p>
+          <p class="margin-note margin-note--arrow" data-for="9">The Google Sheet contained the information about the items and the website pulled the data from the Sheet to populate the shop page</p>
+          <p class="margin-note margin-note--arrow" data-for="10">Similar to the shop page</p>
+          <p class="margin-note margin-note--arrow" data-for="11">Up to 5 days</p>
+          <p class="margin-note margin-note--arrow" data-for="12">For this prototype</p>
+          <p class="margin-note margin-note--arrow" data-for="13">Which a staff member can add or edit using a simple passcode</p>
+          <p class="margin-note margin-note--arrow" data-for="14">Since we wanted the thrift store to be open to the community as well</p>
+          <p class="margin-note margin-note--arrow" data-for="15">We checked Whitman’s color scheme on a color blind contrast checker and the colors were clearly different for a variety of color blindnesses</p>
+          <p class="margin-note margin-note--arrow" data-for="16">The building we based the location off of was already only one level</p>
+          <p class="margin-note margin-note--arrow" data-for="17">As someone who was a part of the project</p>
+          <p class="margin-note margin-note--arrow" data-for="18">Like if we could get a clothing rack or shelf put in the campus bookstore</p>
+        </aside>
+      </div>
     </section>
 
-    <section class="view panel panel--nailed project" data-view="project-two" tabindex="-1" aria-labelledby="project-two-title">
-      <a class="btn back" href="#projects"><span class="back__arrow" aria-hidden="true">&#9664;&#xFE0E;</span> Back to projects</a>
-      <h2 class="project__title" id="project-two-title">Project Two</h2>
-      <p class="project__lede">One sentence on what this project is and why it matters.</p>
-      <!-- Replace with <img class="project__hero" src="assets/..." alt="..."> -->
-      <div class="project__hero" style="--c: var(--amber)" aria-hidden="true">Cover image</div>
-      <dl class="project__meta">
-        <div><dt>Role</dt><dd>Your role</dd></div>
-        <div><dt>Year</dt><dd>2026</dd></div>
-        <div><dt>Tools</dt><dd>Branding, Visual</dd></div>
-      </dl>
-      <h3>The problem</h3>
-      <p>Who was this for, and what wasn't working for them?</p>
-      <h3>The process</h3>
-      <p>Research, sketches, prototypes, testing: what you did and what you learned along the way.</p>
-      <h3>The outcome</h3>
-      <p>What you made, and how it changed things for the people it was for.</p>
+    <section class="view paper" data-view="project-two" tabindex="-1" aria-labelledby="project-two-title">
+      <header>
+        <div class="paper__folio">
+          <a class="paper__back" href="#projects">&larr; Back to projects</a>
+          <span>Vol. I &middot; No. 2</span>
+          <span>Price: one interview</span>
+        </div>
+        <p class="paper__name"><img src="assets/project%20pages/The%20Kendall%20Times.png" alt="The Kendall Times" onerror="this.replaceWith(this.alt)"></p>
+        <p class="paper__dateline">Walla Walla, WA &middot; Projects Edition</p>
+      </header>
+
+      <div class="paper__body">
+        <!-- Section index: built automatically from the <h3> headings in the article below. -->
+        <nav class="paper__sections" aria-label="Sections">
+          <p class="paper__sections-title">In this issue</p>
+          <ol></ol>
+        </nav>
+
+        <article class="paper__article">
+          <h2 class="paper__headline" id="project-two-title">Project Two</h2>
+          <p class="paper__deck">One sentence on what this project is and <span class="ink-underline">why it matters</span>.</p>
+          <dl class="paper__meta">
+            <div><dt>Role</dt><dd>Your role</dd></div>
+            <div><dt>Year</dt><dd>2026</dd></div>
+            <div><dt>Tools</dt><dd>Branding, Visual</dd></div>
+          </dl>
+          <figure class="paper__photo">
+            <!-- Replace the placeholder with <img src="assets/..." alt="..."> -->
+            <div class="paper__placeholder" aria-hidden="true">Photograph</div>
+            <figcaption>Caption: what the reader is looking at.</figcaption>
+          </figure>
+          <div class="paper__columns">
+            <h3>The problem</h3>
+            <p>Who was this for, and what wasn't working for them?</p>
+            <h3>The process</h3>
+            <p>Research, sketches, prototypes, testing: what you did and what you learned along the way.</p>
+            <h3>The outcome</h3>
+            <p>What you made, and how it changed things for the people it was for.</p>
+          </div>
+        </article>
+
+        <!-- ============ HANDWRITTEN NOTES: edit these ============
+             One <p class="margin-note"> per note. Add or remove as many as you like; they space and tilt themselves.
+             Extras: class="margin-note margin-note--arrow" draws an arrow pointing at the article,
+                     <strong>word</strong> underlines a word in pen.
+             In the article itself: <span class="ink-underline">...</span> or <span class="ink-circle">...</span>. -->
+        <aside class="paper__notes" aria-label="Handwritten notes">
+          <p class="margin-note">write a quick aside about this project here</p>
+          <p class="margin-note margin-note--arrow">this took <strong>way</strong> longer than planned</p>
+          <p class="margin-note">one more note &mdash; replace me</p>
+        </aside>
+      </div>
     </section>
 
-    <section class="view panel panel--nailed project" data-view="project-three" tabindex="-1" aria-labelledby="project-three-title">
-      <a class="btn back" href="#projects"><span class="back__arrow" aria-hidden="true">&#9664;&#xFE0E;</span> Back to projects</a>
-      <h2 class="project__title" id="project-three-title">Project Three</h2>
-      <p class="project__lede">One sentence on what this project is and why it matters.</p>
-      <!-- Replace with <img class="project__hero" src="assets/..." alt="..."> -->
-      <div class="project__hero" style="--c: var(--leaf)" aria-hidden="true">Cover image</div>
-      <dl class="project__meta">
-        <div><dt>Role</dt><dd>Your role</dd></div>
-        <div><dt>Year</dt><dd>2026</dd></div>
-        <div><dt>Tools</dt><dd>Prototype, Testing</dd></div>
-      </dl>
-      <h3>The problem</h3>
-      <p>Who was this for, and what wasn't working for them?</p>
-      <h3>The process</h3>
-      <p>Research, sketches, prototypes, testing: what you did and what you learned along the way.</p>
-      <h3>The outcome</h3>
-      <p>What you made, and how it changed things for the people it was for.</p>
+    <section class="view paper" data-view="project-three" tabindex="-1" aria-labelledby="project-three-title">
+      <header>
+        <div class="paper__folio">
+          <a class="paper__back" href="#projects">&larr; Back to projects</a>
+          <span>Vol. I &middot; No. 3</span>
+          <span>Price: one interview</span>
+        </div>
+        <p class="paper__name"><img src="assets/project%20pages/The%20Kendall%20Times.png" alt="The Kendall Times" onerror="this.replaceWith(this.alt)"></p>
+        <p class="paper__dateline">Walla Walla, WA &middot; Projects Edition</p>
+      </header>
+
+      <div class="paper__body">
+        <!-- Section index: built automatically from the <h3> headings in the article below. -->
+        <nav class="paper__sections" aria-label="Sections">
+          <p class="paper__sections-title">In this issue</p>
+          <ol></ol>
+        </nav>
+
+        <article class="paper__article">
+          <h2 class="paper__headline" id="project-three-title">Project Three</h2>
+          <p class="paper__deck">One sentence on what this project is and <span class="ink-underline">why it matters</span>.</p>
+          <dl class="paper__meta">
+            <div><dt>Role</dt><dd>Your role</dd></div>
+            <div><dt>Year</dt><dd>2026</dd></div>
+            <div><dt>Tools</dt><dd>Prototype, Testing</dd></div>
+          </dl>
+          <figure class="paper__photo">
+            <!-- Replace the placeholder with <img src="assets/..." alt="..."> -->
+            <div class="paper__placeholder" aria-hidden="true">Photograph</div>
+            <figcaption>Caption: what the reader is looking at.</figcaption>
+          </figure>
+          <div class="paper__columns">
+            <h3>The problem</h3>
+            <p>Who was this for, and what wasn't working for them?</p>
+            <h3>The process</h3>
+            <p>Research, sketches, prototypes, testing: what you did and what you learned along the way.</p>
+            <h3>The outcome</h3>
+            <p>What you made, and how it changed things for the people it was for.</p>
+          </div>
+        </article>
+
+        <!-- ============ HANDWRITTEN NOTES: edit these ============
+             One <p class="margin-note"> per note. Add or remove as many as you like; they space and tilt themselves.
+             Extras: class="margin-note margin-note--arrow" draws an arrow pointing at the article,
+                     <strong>word</strong> underlines a word in pen.
+             In the article itself: <span class="ink-underline">...</span> or <span class="ink-circle">...</span>. -->
+        <aside class="paper__notes" aria-label="Handwritten notes">
+          <p class="margin-note margin-note--arrow">the idea started here</p>
+          <p class="margin-note">add a <strong>fun fact</strong> only you'd know</p>
+          <p class="margin-note">what would you change next time?</p>
+        </aside>
+      </div>
     </section>
 
     <!-- ================= EXPERIENCE PAGES =================
@@ -1186,6 +1748,123 @@
 
       window.addEventListener("hashchange", show);
       show();
+    })();
+
+    // Newspaper "In this issue" index: one entry per <h3> in the article, numbered A1, A2...
+    // Buttons, not #links, because the URL hash picks which page is shown.
+    (function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+      document.querySelectorAll(".paper").forEach(function (paper) {
+        var list = paper.querySelector(".paper__sections ol");
+        if (!list) return;
+        paper.querySelectorAll(".paper__columns h3").forEach(function (h, i) {
+          h.tabIndex = -1;
+          var li = document.createElement("li");
+          var b = document.createElement("button");
+          b.type = "button";
+          var name = document.createElement("span");
+          name.className = "paper__sections-name";
+          name.textContent = h.textContent;
+          var page = document.createElement("span");
+          page.className = "paper__sections-page";
+          page.textContent = "A" + (i + 1);
+          b.append(name, page);
+          b.addEventListener("click", function () {
+            h.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
+            h.focus({ preventScroll: true });
+          });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+      });
+    })();
+
+    // Margin notes: each note sits beside the words it is about, with a red-pen arrow that runs along the gap
+    // under that line and turns up to point at the words. Notes are pushed down if they would overlap.
+    // On narrow screens the notes stay stacked under the article and the arrows are skipped.
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      var wide = window.matchMedia("(min-width: 761px)");
+
+      function path(d) {
+        var p = document.createElementNS(NS, "path");
+        p.setAttribute("d", d);
+        return p;
+      }
+
+      function layout(paper) {
+        var body = paper.querySelector(".paper__body");
+        var aside = paper.querySelector(".paper__notes");
+        if (!body || !aside) return;
+        var svg = body.querySelector(".paper__arrows");
+        if (!svg) {
+          svg = document.createElementNS(NS, "svg");
+          svg.setAttribute("class", "paper__arrows");
+          svg.setAttribute("aria-hidden", "true");
+          body.appendChild(svg);
+        }
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var notes = Array.prototype.slice.call(aside.querySelectorAll(".margin-note[data-for]"));
+        if (paper.hidden || !body.offsetWidth) return;
+        if (!wide.matches) {
+          aside.classList.remove("is-pinned");
+          aside.style.minHeight = "";
+          notes.forEach(function (n) { n.style.top = ""; });
+          return;
+        }
+        aside.classList.add("is-pinned");
+
+        var a = aside.getBoundingClientRect();
+        var placed = [], bottom = 0;
+        notes.forEach(function (note) {
+          var t = paper.querySelector('.note-target[data-note="' + note.dataset["for"] + '"]');
+          if (!t) return;
+          var rects = t.getClientRects();
+          var r = rects[rects.length - 1];
+          var h = note.offsetHeight;
+          var top = Math.max(r.top - a.top + r.height / 2 - h / 2, bottom ? bottom + 14 : 0, 0);
+          note.style.top = top + "px";
+          bottom = top + h;
+          placed.push({ r: r, top: top, pad: parseFloat(getComputedStyle(t).paddingBottom) || 0 });
+        });
+        aside.style.minHeight = bottom + "px";
+
+        var b = body.getBoundingClientRect();
+        a = aside.getBoundingClientRect();
+        placed.forEach(function (n) {
+          var xn = a.left - b.left - 2;                      // the note's left edge
+          var yn = a.top - b.top + n.top + 14;               // about its first line
+          var xt = n.r.left - b.left + Math.min(n.r.width / 2, 60);
+          var tip = n.r.bottom - n.pad - b.top - 1;          // just under the words (not under the hover padding)
+          var yg = tip + 4;                                  // the gap between this line and the next
+          svg.appendChild(path(
+            "M" + xn + " " + yn +
+            " C" + (xn - 26) + " " + yn + " " + (xn - 12) + " " + yg + " " + (xn - 40) + " " + yg +
+            " L" + (xt + 10) + " " + yg +
+            " Q" + xt + " " + yg + " " + xt + " " + tip));
+          svg.appendChild(path("M" + (xt - 4.5) + " " + (tip + 7) + " L" + xt + " " + tip + " L" + (xt + 4.5) + " " + (tip + 7)));
+        });
+      }
+
+      var queued = false;
+      function layoutAll() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          document.querySelectorAll(".paper").forEach(layout);
+        });
+      }
+
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(layoutAll);
+        document.querySelectorAll(".paper__body, .paper__article").forEach(function (el) { ro.observe(el); });
+      }
+      window.addEventListener("resize", layoutAll);
+      window.addEventListener("hashchange", layoutAll);
+      document.querySelectorAll(".paper").forEach(function (p) { p.addEventListener("load", layoutAll, true); });
+      if (document.fonts) document.fonts.ready.then(layoutAll);
+      layoutAll();
     })();
 
     // Newspaper clippings.
