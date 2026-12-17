@@ -912,7 +912,18 @@
     .page-back span[aria-hidden] { font-size: .7em; line-height: 1; }
     .view.case,
     .view.record,
-    .view.roster { margin-top: 50px; }             /* room for the Back strip above */
+    .view.roster { margin-top: 50px; }
+    /* About, Recommendations and Contact are one sheet of paper each, laid out 820px wide. On big screens,
+       scale the whole sheet up so it fills more of the window and stays easy to read. */
+    @media (min-width: 1200px) {
+      main.wrap:has(> .view.case:not([hidden]), > .view.record:not([hidden]), > .view.roster:not([hidden])) { zoom: 1.2; }
+    }
+    @media (min-width: 1500px) {
+      main.wrap:has(> .view.case:not([hidden]), > .view.record:not([hidden]), > .view.roster:not([hidden])) { zoom: 1.35; }
+    }
+    @media (min-width: 1900px) {
+      main.wrap:has(> .view.case:not([hidden]), > .view.record:not([hidden]), > .view.roster:not([hidden])) { zoom: 1.55; }
+    }             /* room for the Back strip above */
 
     /* A sticky note pinned with a pushpin (e.g. the "Projects" hub) */
     .pin--note {
