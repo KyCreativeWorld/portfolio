@@ -7,7 +7,7 @@
   <meta name="description" content="Ky Kendall, a human-centered designer who takes inspiration from classic, fondly-looked-back-on design and adds a little edge.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Caveat:wght@500;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Caveat:wght@500;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&family=UnifrakturMaguntia&family=Special+Elite&display=swap" rel="stylesheet">
   <style>
     /* =====================================================
        TOKENS
@@ -162,14 +162,87 @@
       padding-block: 14px 18px;
       width: min(100% - 32px, 1200px);   /* room for the longer nav */
     }
+    /* The name, top left: a headline cut out of the newspaper, stuck to the bar (links home) */
     .topbar__name {
-      font-family: var(--f-title);
-      font-size: .8rem;
-      color: var(--cream);
+      display: inline-block;
+      padding: 6px 16px 9px;
+      color: #1f1c18;
       text-decoration: none;
-      text-shadow: 2px 2px 0 var(--amber-dark);
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(150, 120, 60, .22) 100%),   /* yellowed edges */
+        #f2ecdc;
+      clip-path: polygon(0 4%, 8% 0, 22% 3%, 37% 0, 52% 2%, 68% 0, 83% 3%, 100% 0, 99% 35%, 100% 70%, 98% 100%,
+                         84% 97%, 69% 100%, 53% 96%, 38% 100%, 22% 97%, 8% 100%, 0 96%, 1% 60%, 0 28%);   /* cut out by hand */
+      filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .5));
+      -webkit-font-smoothing: antialiased;
+      rotate: -2deg;
+      transition: rotate .1s steps(2);
     }
+    .topbar__kicker {                              /* the paper's nameplate, small, over the headline */
+      display: block;
+      padding-bottom: 2px;
+      font-family: "UnifrakturMaguntia", "Old English Text MT", serif;
+      font-size: .72rem;
+      line-height: 1.1;
+      border-bottom: 2px solid #1f1c18;
+    }
+    .topbar__head {
+      display: block;
+      margin-top: 3px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: .01em;
+    }
+    .topbar__name:hover,
+    .topbar__name:focus-visible { rotate: 0deg; }
     .topbar nav { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    /* Main menu: each link is a newspaper strip (built by the clippings script) taped to the bar.
+       The page you're on gets the yellow highlighter. */
+    .topbar nav { gap: 10px 16px; padding-top: 4px; }
+    .nav-clip {
+      position: relative;
+      display: block;
+      font-size: 14px;
+      text-decoration: none;
+      rotate: var(--nr, -2deg);
+      filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .45));
+      transition: rotate .1s steps(2), translate .1s steps(2);
+    }
+    .nav-clip:nth-child(2) { --nr: 1.5deg; }
+    .nav-clip:nth-child(3) { --nr: -1deg; }
+    .nav-clip:nth-child(4) { --nr: 2deg; }
+    .nav-clip:nth-child(5) { --nr: -2.5deg; }
+    .nav-clip:hover,
+    .nav-clip:focus-visible { rotate: 0deg; translate: 0 -2px; }
+    .nav-clip::before {                            /* the masking tape */
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: -8px;
+      left: 50%;
+      width: 2.8em;
+      height: 1.15em;
+      translate: -50% 0;
+      rotate: calc(var(--nr, -2deg) * -2);
+      background: rgba(236, 224, 188, .82);
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .2);
+      clip-path: polygon(0 10%, 6% 0, 12% 12%, 18% 0, 100% 0, 94% 15%, 100% 30%, 94% 48%, 100% 64%, 94% 80%, 100% 100%,
+                         0 100%, 6% 86%, 0 70%, 6% 54%, 0 38%, 6% 22%);
+    }
+    .nav-clip .clip__words { transition: background .1s steps(2); }
+    /* buttons are short strips: keep their pieces level, so they read as one strip, not separate squares */
+    .nav-clip .clip__piece { transform: none; }
+    .board__back .clip__bit,
+    .page-back .clip__bit { padding: 0 1.1em 0 .9em; }
+    .nav-clip[aria-current="page"] .clip__words {
+      padding: .05em .3em .1em;
+      background: #ffe94a;                         /* the yellow highlighter, like the board clippings */
+      box-shadow: 0 .12em 0 #e6c800;
+    }
 
     /* =====================================================
        VIEWS
@@ -215,7 +288,6 @@
        min-height pushes a board past the screen, Chrome sizes its cqw/cqh units as 0 and every pin vanishes. */
     @media (orientation: portrait) {
       .view[data-view="home"] .board       { min-height: 0; height: max(860px, calc(100svh - 80px)); }
-      .view[data-view="experience"] .board { min-height: 0; height: max(1300px, calc(100svh - 80px)); }
     }
 
     .board__strings {
@@ -254,6 +326,12 @@
       .pin     { --w: min(26cqw, 16cqh); }
       .pin--me { --w: min(44cqw, 30cqh); }
     }
+    /* every polaroid on the Projects board is as big as the "Ky Kendall" one on the home board */
+    .view[data-view="projects"] .pin { --w: min(22cqw, 30cqh); --t: calc(var(--w) * .34); font-size: max(18px, calc(var(--w) * .15)); }
+    @media (orientation: portrait) {
+      .view[data-view="projects"] .board { min-height: 0; height: max(1400px, calc(100svh - 80px)); }
+      .view[data-view="projects"] .pin { --w: min(44cqw, 30cqh); }
+    }
 
     /* The big landscape sheet on the home board (a sheet of paper turned on its side), holding a picture.
        --x / --y place its CENTER, like everything else. Pins nested inside use % of the sheet. */
@@ -288,6 +366,12 @@
       .sheet { --sw: min(88cqw, 62cqh); left: var(--mx, var(--x)); top: var(--my, var(--y)); }
     }
 
+    /* every pushpin on the home board is the same size, whatever it holds up */
+    .view[data-view="home"] .pin__tack { --t: min(4.4cqw, 7cqh); }
+    @media (orientation: portrait) {
+      .view[data-view="home"] .pin__tack { --t: min(10cqw, 6cqh); }
+    }
+
     .view[data-view="home"] .pin--paper {
       --w: min(13cqw, 20cqh);
       --t: calc(var(--w) * .4);
@@ -298,7 +382,7 @@
       font-size: max(15px, calc(var(--n) * .15));
     }
     @media (orientation: portrait) {
-      .view[data-view="home"] .board { min-height: 0; height: max(1500px, calc(100svh - 80px)); }
+      .view[data-view="home"] .board { min-height: 0; height: max(2100px, calc(100svh - 80px)); }
       .view[data-view="home"] .pin--paper { --w: min(26cqw, 16cqh); }
       .view[data-view="home"] .note--contact { --n: min(28cqw, 15cqh); }
     }
@@ -377,7 +461,327 @@
     }
     .news__lines span:nth-child(2) { width: 92%; }
     .news__lines span:nth-child(3) { width: 58%; }
+
+    /* The project pins on the Projects board: small front pages of The Kendall Times, each with the
+       project's name as the headline and its picture */
+    .pin--front { filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .45)); }
+    .news--front .news__heading {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: calc(var(--w) * .12);
+      line-height: 1.05;
+    }
+    .news__photo {
+      display: block;
+      aspect-ratio: 4 / 3;
+      margin-top: calc(var(--w) * .05);
+      overflow: hidden;
+      background:                                /* no picture yet: grey newsprint halftone */
+        radial-gradient(circle, rgba(31, 28, 24, .35) 30%, transparent 32%) 0 0 / calc(var(--w) * .035) calc(var(--w) * .035),
+        #cfc9b8;
+      box-shadow: 0 0 0 calc(var(--w) * .006) #1f1c18;
+    }
+    .news .news__photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 0;
+      image-rendering: auto;                     /* shown in full colour, as it is */
+    }
+    .news--front .news__lines { margin-top: calc(var(--w) * .05); }
+    /* The "Experience" link on the home board: the top of an incident report (like the ones on the
+       Experience board), torn off and pinned up. Everything inside scales with --w. */
+    .pin--report { --w: min(17.5cqw, 27cqh); margin-top: calc(var(--w) * -.45); }
+    @media (orientation: portrait) {
+      .pin--report { --w: min(30cqw, 18cqh); }
+    }
+    .mini-report {
+      position: relative;
+      z-index: 1;
+      display: block;
+      padding: calc(var(--w) * .09) calc(var(--w) * .07) calc(var(--w) * .12);
+      color: #8a2c2c;                              /* the form's printed ink */
+      font-family: "Special Elite", "Courier New", monospace;
+      line-height: 1.2;
+      text-align: left;
+      background: #f8f6ef;
+      -webkit-font-smoothing: antialiased;
+      clip-path: polygon(0 0, 100% 0, 100% 94%, 92% 98%, 84% 93%, 75% 99%, 66% 94%, 57% 100%, 47% 94%,
+                         38% 99%, 29% 93%, 20% 98%, 11% 94%, 4% 99%, 0 95%);   /* torn off along the bottom */
+      filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .45));
+      transform: rotate(var(--r, 0deg));
+      transform-origin: 50% 3%;                    /* turn around the pushpin */
+      transition: transform .1s steps(2);
+    }
+    a.pin:hover .mini-report,
+    a.pin:focus-visible .mini-report { transform: rotate(0deg); }
+    .mini-report__agency {
+      display: flex;
+      justify-content: space-between;
+      gap: .5em;
+      padding-bottom: calc(var(--w) * .015);
+      font-size: calc(var(--w) * .037);
+      letter-spacing: .08em;
+      white-space: nowrap;
+      text-transform: uppercase;
+      border-bottom: 1px solid #8a2c2c;
+    }
+    .mini-report__title {
+      display: block;
+      margin: calc(var(--w) * .03) 0 calc(var(--w) * .04);
+      font-size: calc(var(--w) * .1);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .mini-report__box {
+      display: block;
+      padding: calc(var(--w) * .015) calc(var(--w) * .03) calc(var(--w) * .02);
+      border: 1px solid #8a2c2c;
+    }
+    .mini-report__box + .mini-report__box { border-top: 0; }
+    .mini-report__label { display: block; font-size: calc(var(--w) * .042); letter-spacing: .1em; text-transform: uppercase; }
+    .mini-report__hand {
+      display: block;
+      font-family: "Caveat", "Bradley Hand", cursive;
+      font-size: calc(var(--w) * .16);
+      font-weight: 700;
+      line-height: 1.05;
+      color: #1f3d9e;                              /* blue ballpoint */
+      rotate: -2deg;
+    }
+    .mini-report__checks { display: flex; gap: calc(var(--w) * .06); margin-top: calc(var(--w) * .01); font-size: calc(var(--w) * .05); text-transform: uppercase; }
+    .mini-report__checks span { position: relative; display: inline-flex; align-items: center; gap: .4em; }
+    .mini-report__checks span::before { content: ""; width: .9em; height: .9em; border: 1px solid #8a2c2c; }
+    .mini-report__checks .is-checked::after {    /* the pen X */
+      content: "\2717";
+      position: absolute;
+      left: -.1em;
+      top: 50%;
+      translate: 0 -55%;
+      font-family: "Caveat", cursive;
+      font-size: 1.7em;
+      font-weight: 700;
+      color: #1f3d9e;
+    }
+    .mini-report__lines { display: block; margin-top: calc(var(--w) * .06); }
+    .mini-report__lines span { display: block; height: calc(var(--w) * .05); border-bottom: 1px solid rgba(138, 44, 44, .45); }
+
+    /* On the home board the Projects paper and the Experience report are whole pages (letter-sized),
+       pinned so they overlap like a pile of evidence. Their --y is the page's middle. */
+    .pin--page { --w: min(21cqw, 38cqh); margin-top: calc(var(--w) * -.62); }
+    @media (orientation: portrait) {
+      .pin--page { --w: min(46cqw, 15cqh); }
+    }
+    .news--page,
+    .mini-report--page { aspect-ratio: 8.5 / 11; box-sizing: border-box; overflow: hidden; }
+    .news--page {
+      padding: calc(var(--w) * .07);
+      background:                                  /* plain newsprint, a little yellowed at the edges */
+        radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(120, 95, 50, .14)),
+        #efe9d8;
+    }
+    .news__dateline {
+      display: flex;
+      justify-content: space-between;
+      margin: calc(var(--w) * .025) 0 calc(var(--w) * .03);
+      padding: calc(var(--w) * .008) 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: calc(var(--w) * .036);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #1f1c18;
+      border-block: calc(var(--w) * .006) solid #1f1c18;
+    }
+    .news--page .news__heading { font-size: calc(var(--w) * .19); }
+    .news__deck {
+      display: block;
+      margin-top: calc(var(--w) * .015);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: calc(var(--w) * .05);
+      font-style: italic;
+      color: #1f1c18;
+    }
+    .news--page .news__photo { aspect-ratio: 16 / 9; margin-top: calc(var(--w) * .035); }
+    .news__cols { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--w) * .05); }
+    .news__cols .news__lines { margin-top: calc(var(--w) * .045); }
+    .news__cols .news__lines span { height: calc(var(--w) * .016); margin-bottom: calc(var(--w) * .022); }
+    .news__cols .news__lines span:nth-child(3n) { width: 85%; }
+    .news__cols .news__lines span:last-child { width: 55%; }
+    .pin--report.pin--page { margin-top: calc(var(--w) * -.62); }
+    .mini-report--page { clip-path: none; padding-top: calc(var(--w) * .07); padding-bottom: calc(var(--w) * .07); }
+    .mini-report--page .mini-report__title { margin: calc(var(--w) * .025) 0 calc(var(--w) * .03); font-size: calc(var(--w) * .085); }
+    .mini-report--page .mini-report__label { font-size: calc(var(--w) * .034); }
+    .mini-report--page .mini-report__hand { font-size: calc(var(--w) * .12); }
+    .mini-report--page .mini-report__checks { font-size: calc(var(--w) * .042); }
+    .mini-report--page .mini-report__lines span { height: calc(var(--w) * .042); }
+    .mini-report--page .mini-report__hand--sm { font-size: calc(var(--w) * .085); }
+    .mini-report__box--narrative .mini-report__lines { margin-top: 0; }
+    .mini-report__sign {
+      display: flex;
+      gap: calc(var(--w) * .06);
+      margin-top: calc(var(--w) * .06);
+      font-size: calc(var(--w) * .03);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .mini-report__sign span { flex: 1; padding-top: calc(var(--w) * .01); border-top: 1px solid #8a2c2c; }
+    .mini-report__sign span + span { flex: .6; }
+
+    /* The criminal record on the home board: a copy of the Contact page's record card, pinned up.
+       Links to #contact. Everything inside scales with --w. */
+    /* the same size as the map sheet, turned upright (3:4), and tucked under it */
+    .pin--record { --w: calc(min(36cqw, 58cqh) * .75); --t: min(5cqw, 8cqh); z-index: 0; }
+    @media (orientation: portrait) {
+      .pin--record { --w: calc(min(88cqw, 62cqh) * .75); --t: min(12cqw, 7cqh); }
+    }
+    .minirec {
+      position: relative;
+      z-index: 1;
+      display: block;
+      aspect-ratio: 3 / 4;
+      padding: 9% 8% 7%;
+      overflow: hidden;
+      color: #26231e;
+      font-family: "Special Elite", "Courier New", Courier, monospace;
+      font-size: calc(var(--w) * .075);
+      line-height: 1.2;
+      -webkit-font-smoothing: antialiased;
+      image-rendering: auto;
+      background:
+        radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(140, 105, 40, .25) 100%),
+        #ece3c8;
+      transform: rotate(var(--r, 0deg));
+      transform-origin: 50% 3%;                    /* turn around the pushpin */
+      filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .45));
+      transition: transform .1s steps(2);
+    }
+    a.pin:hover .minirec,
+    a.pin:focus-visible .minirec { transform: rotate(0deg); }
+    .minirec__no {
+      display: block;
+      padding-bottom: .2em;
+      font-size: .6em;
+      letter-spacing: .1em;
+      text-align: right;
+      text-transform: uppercase;
+      border-bottom: 1px solid #26231e;
+    }
+    .minirec__title {
+      display: block;
+      margin: .35em 0 .45em;
+      padding-bottom: .25em;
+      font-size: 1.12em;
+      letter-spacing: .05em;
+      line-height: 1;
+      text-align: center;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-bottom: 3px double #26231e;
+    }
+    .minirec__row { display: grid; grid-template-columns: 42% 1fr; gap: 7%; align-items: start; }
+    .minirec__row img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: 50% 20%;
+      border: 1px solid #26231e;
+      filter: grayscale(1) contrast(1.15) sepia(.15);
+    }
+    .minirec__fields span {                         /* typed answers on ruled lines */
+      display: block;
+      padding-top: .25em;
+      font-size: .78em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(38, 35, 30, .55);
+    }
+    .minirec__lines { display: block; margin-top: .7em; }
+    .minirec__lines span {                          /* the charges, too small to read */
+      display: block;
+      height: calc(var(--w) * .022);
+      margin-bottom: calc(var(--w) * .045);
+      background: rgba(38, 35, 30, .55);
+    }
+    .minirec__lines span:nth-child(2) { width: 84%; }
+    .minirec__lines span:nth-child(3) { width: 60%; }
+    .minirec__stamp {
+      position: absolute;
+      right: 7%;
+      bottom: 8%;
+      padding: .1em .35em;
+      font-size: .95em;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #b3261e;
+      border: calc(var(--w) * .02) double #b3261e;
+      border-radius: 3px;
+      rotate: -12deg;
+      opacity: .85;
+      mix-blend-mode: multiply;
+    }
+    /* Your photo on the home board: printed on a sheet of investigation paper, the map's size turned upright (3:4).
+       Your name is a newspaper clipping hung from the pushpin at the top. */
+    .pin--portrait { --w: calc(min(36cqw, 58cqh) * .75); --t: calc(var(--w) * .2); }
+    @media (orientation: portrait) {
+      .pin--portrait { --w: calc(min(88cqw, 62cqh) * .75); }
+    }
+    .portrait {
+      position: relative;
+      z-index: 1;
+      display: block;
+      aspect-ratio: 3 / 4;
+      background: url("assets/investigation_paper.png") 0 0 / 100% 100% no-repeat;
+      image-rendering: pixelated;
+      transform: rotate(var(--r, 0deg));
+      transform-origin: 50% 3%;                    /* turn around the pushpin */
+      filter: drop-shadow(3px 4px 0 rgba(20, 10, 4, .45));
+      transition: transform .1s steps(2);
+    }
+    a.pin:hover .portrait,
+    a.pin:focus-visible .portrait { transform: rotate(0deg); }
+    .portrait img {
+      position: absolute;
+      left: 6%;
+      top: 4.5%;
+      width: 88%;
+      height: 91%;
+      object-fit: cover;
+      object-position: 50% 30%;
+      image-rendering: auto;                       /* photos stay smooth */
+    }
+    .clip.clip--name { z-index: 2; font-weight: 400; }
+
+    /* Masking tape on everything that isn't pinned or a sticky note: the clippings and the map sheet.
+       (The name clipping on the portrait is held by its pushpin, so it has none.) */
+    .board .clip:not(.clip--name)::before,
+    .sheet::before,
+    .sheet::after,
+    .tl-heading::after {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      width: 2.8em;
+      height: 1.15em;
+      background: rgba(226, 210, 166, .9);         /* a touch darker than the nav tape, so it shows on white paper */
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .2);
+      clip-path: polygon(0 10%, 6% 0, 12% 12%, 18% 0, 100% 0, 94% 15%, 100% 30%, 94% 48%, 100% 64%, 94% 80%, 100% 100%,
+                         0 100%, 6% 86%, 0 70%, 6% 54%, 0 38%, 6% 22%);
+      pointer-events: none;
+    }
+    .board .clip:not(.clip--name)::before {     /* one strip across the top middle, against the clipping's tilt */
+      top: -.55em;
+      left: 50%;
+      translate: -50% 0;
+      rotate: calc(var(--r, 0deg) * -2 + 4deg);
+    }
+    .sheet::before,
+    .sheet::after { top: -2.5%; font-size: calc(var(--sw) * .045); }   /* a piece over each top corner */
+    .sheet::before { left: -3%; rotate: -38deg; }
+    .tl-heading::after { top: -.25em; left: 50%; width: 1.5em; height: .6em; translate: -50% 0; rotate: 5deg; }
+    .sheet::after  { right: -3%; rotate: 38deg; }      /* same size as the other clippings */
     .pin__photo--pixel { image-rendering: pixelated; object-position: 50% 50%; }
+    .pin__photo--top { object-position: 50% 0; }   /* screenshots: show the top of the page */
     span.pin__photo {                          /* placeholder until a real <img> is added */
       background:
         repeating-linear-gradient(90deg, rgba(0,0,0,.1) 0 6px, transparent 6px 12px),
@@ -481,14 +885,34 @@
       .board { --bp: 4px; }
     }
 
-    /* Back button pinned in a board's top-left corner */
+    /* Back button pinned in a board's top-left corner: a newspaper strip taped on, like the main menu */
     .board__back {
+      --nr: -3deg;
       position: absolute;
-      top: 16px;
-      left: 16px;
+      top: 22px;
+      left: 18px;
       z-index: 6;
+      font-size: 16px;
     }
-    .board__back span[aria-hidden] { font-size: 1rem; line-height: 1; }
+    .board__back span[aria-hidden] { font-size: .7em; line-height: 1; }
+    .board__back::before,
+    .page-back::before { left: 22%; top: -9px; }   /* tape over the arrow end, clear of the word */
+    /* the same Back strip on the About and Contact pages, taped to the wall just above the case file / record */
+    .page-back {
+      --nr: -3deg;
+      position: absolute;
+      top: -62px;
+      left: 4px;
+      z-index: 2;
+      font-size: 16px;
+      line-height: 1.2;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    .page-back span[aria-hidden] { font-size: .7em; line-height: 1; }
+    .view.case,
+    .view.record,
+    .view.roster { margin-top: 50px; }             /* room for the Back strip above */
 
     /* A sticky note pinned with a pushpin (e.g. the "Projects" hub) */
     .pin--note {
@@ -578,6 +1002,349 @@
     @media (orientation: portrait) {
       .pin__sticky--high { font-size: max(11px, calc(var(--w) * .1)); }
     }
+    /* ---------- Experience board: a timeline of events ----------
+       Unlike the other boards, this one grows with what's pinned to it: the full incident reports.
+       Three parts, top to bottom:
+         .board__zone--top   the scrawled question, a clipping and two notes, placed like any board (--x/--y)
+         .tl                 the timeline: each report pinned at its corner, with a dated scrap (.tl-stop) beside it.
+                             The red string runs scrap to scrap down the side (the "spine"), and from each
+                             report's corner pin to its own scrap.
+       Every bit of handwriting sits on a torn scrap of lined paper (.scrap). */
+    .board--flow {
+      container: tl / inline-size;                 /* grows to fit; the zones inside measure themselves */
+      min-height: 0;
+      height: auto;
+    }
+    body.is-board .board--flow { min-height: 0; }
+    .board__zone {
+      position: relative;
+      container-type: size;                        /* items in a zone place and size themselves from it */
+    }
+    /* on a computer the whole board fits the window: two short strips around the timeline */
+    .board__zone--top { height: max(130px, 10cqw); }
+    .board--flow .pin--note   { --w: min(9.5cqw, 140px); }
+    .board--flow .pin__note--text { font-size: max(12px, calc(var(--w) * .1)); }
+    .board--flow .tl-heading { font-size: max(22px, 2.5cqw); }
+    @media (orientation: portrait) {
+      .board__zone--top { height: max(420px, 112cqw); }
+      .board--flow .pin__note--text { font-size: max(13px, calc(var(--w) * .1)); }
+      .board--flow .pin--note   { --w: 40cqw; }
+    }
+
+    /* a scrap of notebook paper, torn at the edges */
+    .scrap {
+      font-family: "Caveat", "Bradley Hand", cursive;
+      font-weight: 500;
+      line-height: 1.05;
+      color: #2a2622;
+      filter: drop-shadow(2px 3px 0 rgba(20, 10, 4, .4));
+    }
+    .scrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, transparent 1.1em, rgba(214, 70, 70, .45) 1.1em calc(1.1em + 1px), transparent calc(1.1em + 1px)),  /* margin line */
+        repeating-linear-gradient(180deg, transparent 0 1.05em, rgba(90, 130, 200, .35) 1.05em calc(1.05em + 1px)) 0 .35em,      /* ruled lines */
+        #f6f2e6;
+      clip-path: polygon(0 4%, 6% 0, 14% 3%, 25% 0, 37% 2%, 50% 0, 62% 3%, 75% 0, 88% 2%, 100% 0, 99% 30%, 100% 62%, 98% 100%,
+                         86% 97%, 72% 100%, 58% 97%, 44% 100%, 30% 96%, 16% 100%, 4% 97%, 0 100%, 2% 66%, 0 34%);
+    }
+
+    .tl-heading {
+      position: absolute;
+      left: 43%;
+      top: 50%;
+      z-index: 2;
+      margin: 0;
+      padding: .3em .7em .35em 1.3em;
+      font-size: max(26px, 3.2cqw);
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      translate: -50% -50%;
+      rotate: -3deg;
+    }
+    .tl-heading strong { color: #c42b25; }
+    .tl-heading small { display: block; margin-top: .15em; font-size: .5em; font-weight: 500; letter-spacing: .04em; }
+    @media (orientation: portrait) {
+      .tl-heading { left: 50%; top: 22%; }
+      .board--flow .tl-heading { font-size: max(22px, 6.5cqw); }
+    }
+
+    /* the timeline: the events side by side in date order, one column each (--step).
+       Row 1: the dated scraps, pinned over the top edge of their report; the red string runs scrap to scrap.
+       Row 2: the reports, then the B.A. note. */
+    .tl {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(190px, 270px);
+      column-gap: clamp(20px, 2.5cqw, 44px);
+      align-items: start;
+      padding: 4px clamp(16px, 3cqw, 48px) 10px;
+    }
+    .tl-stop { grid-row: 1; grid-column: var(--step); }
+    .tl-report, .tl-final { grid-row: 2; grid-column: var(--step); }
+
+    /* a report, pinned at both top corners */
+    .tl-report {
+      --t: calc(44px / var(--fit, .45));          /* the report is shrunk (zoom), so its pins are scaled back up to full size */
+      position: relative;
+      rotate: var(--r, 0deg);
+      transform-origin: 50% 0;
+      scroll-margin-top: 170px;                    /* #exp-studio links land with the scrap and pin in view, under the top bar */
+      width: 730px;                                /* laid out at this width, then shrunk (zoom) to fit its column */
+      justify-self: center;
+      zoom: var(--fit, .45);                       /* the script sets --fit on .tl: as big as the column and the window allow */
+    }
+    /* on the board every report shows at once, so no carbon copies peeking out underneath */
+    .tl-report .incident__form { margin-bottom: 0; box-shadow: 0 2px 3px rgba(0, 0, 0, .25), 0 14px 30px rgba(20, 10, 4, .45); }
+    .tl-report .incident__form::before,
+    .tl-report .incident__form::after { content: none; }
+
+    /* pressing a report pulls it up full size in an overlay (the script adds the button and the overlay) */
+    .tl-report__open {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: zoom-in;
+    }
+    .tl-report__open:focus-visible { outline: var(--px) dashed var(--amber); outline-offset: 6px; }
+    .tl-report { transition: translate .15s ease-out, filter .15s ease-out; }
+    .tl-report:hover,
+    .tl-report:focus-within { translate: 0 -4px; filter: drop-shadow(0 10px 14px rgba(20, 10, 4, .35)); }
+
+    /* the script shrinks the report (zoom) until it fits the window, so there's nothing to scroll */
+    .report-overlay {
+      width: fit-content;
+      max-width: calc(100% - 16px);
+      max-height: calc(100% - 16px);
+      margin: auto;
+      padding: 4px 14px 22px;                      /* room for the carbon copies peeking out underneath */
+      overflow: auto;                              /* only if it somehow still doesn't fit */
+      overscroll-behavior: contain;
+      color: inherit;
+      background: none;
+      border: 0;
+    }
+    .report-overlay::backdrop { background: rgba(20, 10, 4, .72); backdrop-filter: blur(3px); }
+    .report-overlay[open] { animation: fade-in .2s ease-out; }
+    @keyframes fade-in { from { opacity: 0; } }
+    .report-overlay__body > .incident { width: 820px; }   /* always laid out at full size, then shrunk to fit */
+    .report-overlay__close {                       /* a taped newspaper strip, like the menu */
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 2;
+      padding: 0;
+      font: inherit;
+      font-size: 16px;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+    .report-overlay__close span[aria-hidden] { font-size: .8em; }
+    body:has(.report-overlay[open]) { overflow: hidden; }   /* the board stays put behind it */
+    .tl-report .pin__tack {
+      top: calc(var(--t) * -8.5 / 16 + 10px);
+      left: auto;
+      right: calc(26px - var(--t) * 7.5 / 16);
+      image-rendering: pixelated;
+    }
+    .tl-report .pin__tack + .pin__tack { right: auto; left: calc(26px - var(--t) * 7.5 / 16); }   /* the other corner */
+
+    /* the dated scrap, pinned over the top of its report */
+    .tl-stop {
+      --t: 44px;
+      position: relative;
+      z-index: 5;
+      justify-self: center;
+      align-self: end;
+      width: min(260px, 100%);
+      margin-bottom: -18px;                        /* overlaps the report's top edge */
+      rotate: var(--sr, -2deg);
+    }
+    .tl-stop .tl-step {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      padding: .45em 1em .5em 1.5em;
+      font-size: max(18px, 1.5cqw);
+      text-align: center;
+    }
+    .tl-stop .pin__tack {
+      z-index: 3;
+      top: calc(var(--t) * -8.5 / 16 + 8px);
+      left: calc(50% - var(--t) * 7.5 / 16);
+      image-rendering: pixelated;
+    }
+    .tl-step b {
+      display: block;
+      margin-bottom: .1em;
+      font-weight: 700;
+      color: #c42b25;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: .12em;
+    }
+
+    /* newspaper clippings in the open spots: under the shorter reports (.tl-clip, column --step),
+       and stacked under the graduation clipping (.tl-clips) */
+    .tl .tl-clip { grid-row: 2; grid-column: var(--step); align-self: end; justify-self: center; z-index: 6; }
+    .tl-clips {
+      grid-row: 2;
+      grid-column: 4;
+      align-self: end;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .tl .tl-clip,                                /* .tl raises these above the general .clip rule further down */
+    .tl .tl-clips .clip {
+      position: relative;                          /* (relative, not static, so the tape can sit on it) */
+      left: auto;
+      top: auto;
+      max-width: 100%;
+      white-space: normal;
+      font-size: max(12px, min(1.05cqw, 16px));
+      transform: rotate(var(--r, 0deg));
+    }
+
+    /* the last event: a newspaper clipping about the degree, pinned at the top, marked up in red pen.
+       Not pixel art, like the reports; everything inside sizes itself from the clipping's width (cqw). */
+    .grad-clip {
+      --t: 44px;
+      --redpen: rgba(196, 43, 37, .9);
+      container-type: inline-size;
+      position: relative;
+      justify-self: center;
+      width: 100%;
+      margin-top: 34px;
+      rotate: -2deg;
+      transform-origin: 50% 0;
+      -webkit-font-smoothing: antialiased;
+      image-rendering: auto;
+      filter: drop-shadow(2px 4px 3px rgba(20, 10, 4, .4));
+    }
+    .grad-clip .pin__tack {
+      top: calc(var(--t) * -8.5 / 16 + 8px);
+      left: calc(50% - var(--t) * 7.5 / 16);
+      image-rendering: pixelated;
+    }
+    .grad-clip__paper {
+      padding: 7cqw 7cqw 7cqw;
+      color: #1f1c18;
+      font-family: "Libre Caslon Text", Georgia, serif;
+      background:
+        radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(150, 120, 60, .2) 100%),
+        #f2ecdc;
+      clip-path: polygon(0 1.2%, 6% 0, 13% 1%, 21% .2%, 30% 1.3%, 38% .3%, 47% 1.1%, 55% 0, 64% 1.2%, 72% .4%, 81% 1.3%, 89% .2%, 100% 1%,
+                         99% 50%, 100% 99%, 92% 100%, 84% 98.8%, 75% 99.8%, 66% 98.7%, 57% 99.9%, 48% 98.9%, 39% 100%, 30% 98.8%,
+                         21% 99.7%, 12% 98.7%, 5% 99.8%, 0 98.9%, 1% 50%);
+    }
+    .grad-clip__paper p { margin: 0; }
+    .grad-clip__paper { position: relative; }          /* the red-pen arrows are drawn over it, in its own coordinates */
+    .grad-clip__arrows {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .grad-clip__kicker {
+      padding-bottom: 1.5cqw;
+      font-size: 3.6cqw;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      border-bottom: 1px solid #1f1c18;
+    }
+    .grad-clip__head {
+      margin: 2.5cqw 0 3cqw !important;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 7.8cqw;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+    .grad-clip__photo { position: relative; margin: 0; }
+    .grad-clip__photo img {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2 / 1;
+      padding: 2cqw 0;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: #d8d1bd;
+      outline: 1px solid #1f1c18;
+      filter: saturate(.55) sepia(.25) contrast(1.05);   /* printed on newsprint */
+    }
+    .grad-clip__photo figcaption { margin-top: 1.4cqw; font-size: 3.4cqw; font-style: italic; }
+    .grad-clip__body { margin-top: 2.5cqw !important; font-size: 4.5cqw; line-height: 1.45; }
+    /* the red pen */
+    .pen-under { text-decoration: underline var(--redpen); text-decoration-thickness: .55cqw; text-underline-offset: .18em; }
+    .pen-circle { position: relative; white-space: nowrap; }
+    .pen-circle::after {
+      content: "";
+      position: absolute;
+      inset: -.3em -.35em;
+      border: .55cqw solid var(--redpen);
+      border-radius: 50% 44% 54% 46%;
+      rotate: -5deg;
+      pointer-events: none;
+    }
+    .grad-clip__note--2 { rotate: 3deg; text-align: left; }   /* the second note, scribbled at a different angle */
+    .grad-clip__note--photo {                      /* written on the photo, beside the cap */
+      position: absolute;
+      top: 3cqw;
+      right: 2cqw;
+      width: 30%;
+      margin: 0 !important;
+      font-size: 5.4cqw;
+      line-height: 1.05;
+      text-align: center;
+      rotate: 7deg;
+    }
+    .grad-clip__note {
+      margin-top: 3.5cqw !important;               /* room for its arrow to start */
+      font-family: "Caveat", "Bradley Hand", cursive;
+      font-size: 6.2cqw;
+      font-weight: 700;
+      line-height: 1;
+      text-align: right;
+      color: var(--redpen);
+      rotate: -4deg;
+    }
+
+    /* narrow boards (phones): one column, top to bottom. The scrap sits above its report, and the string
+       runs down a thin gutter on the right edge, beside the reports, not over them. */
+    @container tl (max-width: 1100px) {
+      .tl {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 18px;
+        padding-right: clamp(34px, 6cqw, 56px);
+      }
+      .tl-report, .tl-stop, .tl-final { grid-column: 1; }
+      .tl-report, .tl-final { grid-row: calc(var(--step) * 2); }       /* each scrap goes just above its event */
+      .tl-stop { grid-row: calc(var(--step) * 2 - 1); }
+      .tl-report { width: auto; justify-self: stretch; margin-bottom: 50px; zoom: 1; }   /* phones: full width, full-size text */
+      .tl-report .pin__tack { right: calc(var(--t) * -7.5 / 16 + 4px); }
+      .tl-stop { z-index: auto; align-self: start; justify-self: end; width: min(300px, 78%); margin: 0 calc(clamp(34px, 6cqw, 56px) * -1 + 10px) 0 0; }
+      .tl-stop .tl-step { font-size: max(19px, 3.2cqw); }
+      .tl-stop .pin__tack { left: auto; right: calc(18px - var(--t) * 7.5 / 16); }
+      .grad-clip { width: min(320px, 80%); margin-top: 30px; }
+      .tl .tl-clip { grid-column: 1; grid-row: calc(8 + var(--step)); align-self: start; margin-top: 16px; }
+      .tl-clips { grid-column: 1; grid-row: 12; align-self: start; margin-top: 16px; }
+      .tl .tl-clip, .tl .tl-clips .clip { font-size: max(13px, 4.2cqw); }
+    }
+
     /* a longer title word on a title note */
     .note--title h2.is-long { font-size: max(10px, calc(var(--n) * .075)); }
     /* Newspaper clippings: a line of one or more torn strips (.clip__bit), cut out and pasted side by side.
@@ -626,6 +1393,9 @@
       .clip__bit + .clip__bit { margin-left: 0; }
     }
     .clip__bit.is-papered { background: none; }
+    /* the signature clipping sits on top of the incident report */
+    .clip--sign { z-index: 3; }
+    .clip--sign img { display: block; height: 1.05em; width: auto; image-rendering: auto; }
     .clip__paper {
       position: absolute;
       inset: 0;
@@ -676,58 +1446,357 @@
       margin-bottom: 24px;
     }
     .back__arrow { font-size: 1rem; line-height: 1; }
-    .project__title {
-      margin: 0 0 8px;
-      font-family: var(--f-title);
-      font-size: clamp(1.1rem, 3.4vw, 1.7rem);
-      line-height: 1.4;
+
+    /* ---------- Experience pages: an incident report on a carbon-copy form ----------
+       Not pixel art: a printed police form (maroon ink) filled in by hand in blue ballpoint, with the
+       carbon copies peeking out underneath, the job's pixel icon bagged as evidence, and an office stamp.
+       Each job sets its own top-sheet colour on the section:
+         --copy   colour of this sheet (white / canary / pink)
+         --under1, --under2   the two copies peeking out underneath */
+    .incident {
+      container-type: inline-size;                 /* the narrow layout below follows the report's width, not the screen's */
+      --copy: #f8f6ef;
+      --under1: #f6e58d;
+      --under2: #f3c4cf;
+      --print: #8a2c2c;                            /* the form's printed ink */
+      --pen: #1f3d9e;                              /* blue ballpoint */
+      --type: #26231e;
+      --stamp: #5b3a8c;                            /* violet office-stamp ink */
+      --line: rgba(138, 44, 44, .45);
+      --f-type: "Special Elite", "Courier New", Courier, monospace;
+      --f-hand: "Caveat", "Bradley Hand", cursive;
+      isolation: isolate;                          /* the copies' z-index -1 stays behind the top sheet, inside this page */
+      -webkit-font-smoothing: antialiased;
+      image-rendering: auto;
     }
-    .project__lede { margin: 0 0 24px; font-size: 1.6rem; line-height: 1.2; }
-    .project__hero {
+    .incident--canary { --copy: #f6e9a6; --under1: #f3c4cf; --under2: #f8f6ef; }
+    .incident--pink   { --copy: #f4cdd5; --under1: #f8f6ef; --under2: #f6e58d; }
+    .incident ::selection { background: #cfd8f6; color: var(--type); }
+
+    .incident__form {
+      position: relative;
       display: grid;
-      place-items: center;
-      aspect-ratio: 16 / 9;
-      margin: 0 0 24px;
-      font-family: var(--f-title);
-      font-size: .7rem;
-      color: rgba(43, 26, 14, .6);
+      grid-template-columns: minmax(0, 1fr) minmax(170px, 230px);
+      gap: 18px clamp(18px, 4vw, 32px);
+      margin-bottom: 18px;                         /* room for the copies underneath */
+      padding: clamp(18px, 4vw, 36px) clamp(16px, 4vw, 36px) clamp(18px, 3vw, 28px);
+      color: var(--print);
+      font-family: var(--f-type);
+      font-size: 1rem;
+      line-height: 1.45;
       background:
-        repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 8px, transparent 8px 16px),
-        repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 8px, transparent 8px 16px),
-        var(--c, var(--sky));
-      box-shadow: 0 0 0 var(--px) var(--ink);
+        radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(120, 90, 40, .14) 100%),
+        var(--copy);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
     }
-    img.project__hero {
-      width: 100%;
-      height: auto;
-      object-fit: cover;
-      image-rendering: auto;                   /* photos stay smooth */
+    /* the carbon copies underneath, each a little lower and to the side */
+    .incident__form::before,
+    .incident__form::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
     }
-    .project__meta {
+    .incident__form::before { background: var(--under1); translate: 7px 8px; rotate: .5deg; }
+    .incident__form::after  { background: var(--under2); translate: -5px 15px; rotate: -.6deg; box-shadow: 0 18px 40px rgba(20, 10, 4, .5); }
+
+    /* perforated tear-off strip across the top */
+    .incident__head {
+      grid-column: 1 / -1;
+      position: relative;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--print);
+    }
+    .incident__head::before {
+      content: "";
+      position: absolute;
+      top: calc(clamp(18px, 4vw, 36px) * -1 + 10px);
+      left: 0;
+      right: 0;
+      border-top: 2px dotted rgba(138, 44, 44, .35);
+    }
+    .incident__agency {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px 16px;
+      font-size: .72rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .incident__formname {
+      margin: 8px 0 0;
+      font-family: var(--f-type);
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
+      line-height: 1.05;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .incident__formname small { display: block; margin-top: 4px; font-size: .72rem; letter-spacing: .16em; }
+
+    /* the boxed fields: a small printed label, the answer written in by hand */
+    .incident__fields {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px 24px;
-      margin: 0 0 28px;
-      padding: 14px 16px;
-      background: var(--cream);
-      box-shadow: 0 0 0 var(--px) var(--ink);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      border-top: 1px solid var(--print);
+      border-left: 1px solid var(--print);
+      align-self: start;
     }
-    .project__meta dt {
-      margin-bottom: 4px;
-      font-family: var(--f-title);
-      font-size: .55rem;
+    .incident__box {
+      min-width: 0;
+      padding: 4px 8px 6px;
+      border-right: 1px solid var(--print);
+      border-bottom: 1px solid var(--print);
     }
-    .project__meta dd { margin: 0; }
-    .project h3 {
-      margin: 28px 0 10px;
-      font-family: var(--f-title);
+    .incident__box.is-wide { grid-column: 1 / -1; }
+    .incident__label,
+    .incident__fields dt {
+      display: block;
+      font-size: .62rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .incident__hand,
+    .incident__fields dd {
+      margin: 0;
+      font-family: var(--f-hand);
+      font-size: 1.45rem;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--pen);
+      overflow-wrap: anywhere;
+    }
+    .incident__name {                              /* the job: the biggest thing written on the form */
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      font-weight: 700;
+      rotate: -1deg;
+      transform-origin: left;
+    }
+
+    /* tick boxes */
+    .incident__checks { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 0; padding: 0; list-style: none; font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; }
+    .incident__checks li { display: inline-flex; align-items: center; gap: 7px; }
+    .incident__checks li::before {
+      content: "";
+      flex: none;
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--print);
+    }
+    .incident__checks li.is-checked { position: relative; }
+    .incident__checks li.is-checked::after {        /* the hand-drawn X */
+      content: "\2717";
+      position: absolute;
+      left: -2px;
+      top: 50%;
+      translate: 0 -58%;
+      font-family: var(--f-hand);
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--pen);
+    }
+
+    /* Exhibit: the job's pixel icon in a clear evidence bag */
+    .incident__evidence {
+      grid-column: 2;
+      grid-row: 2;
+      position: relative;
+      margin: 0;
+      padding: 30px 14px 12px;
+      align-self: start;
+      text-align: center;
+      color: var(--type);
+      background:
+        linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .55) 32%, transparent 40%, transparent 68%, rgba(255, 255, 255, .35) 74%, transparent 80%),
+        rgba(255, 255, 255, .28);
+      border: 1px solid rgba(255, 255, 255, .85);
+      border-radius: 4px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(0, 0, 0, .06);
+      rotate: 3deg;
+    }
+    .incident__evidence::before {                  /* the zip seal */
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 6px;
+      right: 6px;
+      height: 6px;
+      border-block: 2px solid rgba(179, 38, 30, .7);
+    }
+    .incident__evidence-band {
+      display: block;
+      margin: 0 -14px 12px;
+      padding: 2px 0;
+      font-family: var(--f-type);
       font-size: .8rem;
-      line-height: 1.5;
+      letter-spacing: .3em;
+      color: #fff;
+      background: #b3261e;
     }
-    .project p { margin: 0 0 14px; }
-    .project ul { margin: 0 0 14px; padding-left: 1.1em; list-style: square; }
-    .project li { margin-bottom: 8px; }
-    .project li::marker { color: var(--berry); }
+    .incident__evidence img {
+      display: block;
+      width: min(128px, 70%);
+      height: auto;
+      margin: 6px auto 10px;
+      image-rendering: pixelated;
+      rotate: -8deg;
+      filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, .3));
+    }
+    /* a photo in the bag: the same pixel polaroid as on the boards, the picture in its 10 x 10 window */
+    .incident__polaroid {
+      position: relative;
+      display: block;
+      width: min(104px, 58%);
+      aspect-ratio: 12 / 16;                       /* polaroid_photo.png is 12 x 16 */
+      margin: 4px auto 10px;
+      background: url("assets/polaroid_photo.png") 0 0 / 100% 100% no-repeat;
+      image-rendering: pixelated;
+      rotate: -6deg;
+      filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, .3));
+    }
+    .incident__evidence .incident__polaroid img {
+      position: absolute;
+      left: calc(100% / 12);
+      top: calc(100% / 16);
+      width: calc(100% * 10 / 12);
+      height: calc(100% * 10 / 16);
+      margin: 0;
+      object-fit: cover;
+      rotate: none;
+      filter: none;
+    }
+    .incident__evidence figcaption {
+      padding-top: 6px;
+      text-align: left;
+      font-family: var(--f-type);
+      font-size: .66rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      border-top: 1px dashed rgba(38, 35, 30, .4);
+    }
+    .incident__evidence figcaption span {           /* written on the bag in marker */
+      display: block;
+      font-family: var(--f-hand);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--type);
+    }
+
+    .incident__section { grid-column: 1; min-width: 0; }
+    .incident__section--wide { grid-column: 1 / -1; }
+    .incident__section-title {
+      margin: 0 0 6px;
+      padding: 2px 8px;
+      font-family: var(--f-type);
+      font-size: .74rem;
+      font-weight: 400;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--copy);
+      background: var(--print);
+    }
+    .incident__summary {
+      margin: 0;
+      font-family: var(--f-hand);
+      font-size: 1.6rem;
+      line-height: 1.25;
+      color: var(--pen);
+    }
+
+    /* the narrative: typed onto the form's ruled lines */
+    .incident__facts {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: fact;
+      color: var(--type);
+    }
+    .incident__facts li {
+      counter-increment: fact;
+      display: flex;
+      gap: 12px;
+      padding: 7px 0 5px;
+      border-bottom: 1px solid var(--line);
+    }
+    .incident__facts li::before {
+      content: counter(fact, decimal-leading-zero);
+      flex: none;
+      width: 2.2em;
+      font-size: .78rem;
+      line-height: 1.9;
+      color: var(--print);
+    }
+
+    /* reporting officer + date filed */
+    .incident__sign {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px 28px;
+      margin-top: 6px;
+    }
+    .incident__sign > div { flex: 1 1 200px; }
+    .incident__sign .incident__hand { min-height: 34px; padding-bottom: 2px; border-bottom: 1px solid var(--print); }
+    .incident__sign img { display: block; height: 32px; width: auto; }
+    .incident__sign .incident__label { margin-top: 3px; }
+
+    .incident__copyline {                          /* small print along the bottom edge */
+      grid-column: 1 / -1;
+      margin: 0;
+      font-size: .62rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      opacity: .85;
+    }
+    .incident__copyline b { font-weight: 400; padding: 0 4px; outline: 1.5px solid var(--print); }
+
+    /* the office stamp, inked beside the summary */
+    .incident__stamp {
+      grid-column: 2;
+      grid-row: 3;
+      align-self: center;
+      justify-self: center;
+      margin: 0;
+      padding: .15em .5em;
+      font-family: var(--f-type);
+      font-size: clamp(1.1rem, 3vw, 1.55rem);
+      letter-spacing: .14em;
+      line-height: 1.1;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--stamp);
+      border: 4px solid var(--stamp);
+      border-radius: 4px;
+      rotate: var(--str, -9deg);
+      opacity: .78;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      -webkit-mask-image: repeating-radial-gradient(circle at 30% 40%, #000 0 3px, rgba(0, 0, 0, .7) 3px 4px);  /* uneven ink */
+              mask-image: repeating-radial-gradient(circle at 30% 40%, #000 0 3px, rgba(0, 0, 0, .7) 3px 4px);
+    }
+
+    /* a coffee ring, on whichever report has had a long night (add incident__form--coffee) */
+    .incident__form--coffee {
+      background:
+        radial-gradient(circle at 90% 94%, transparent 48px, rgba(120, 70, 20, .2) 49px, rgba(120, 70, 20, .08) 53px, transparent 55px),
+        radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(120, 90, 40, .14) 100%),
+        var(--copy);
+    }
+
+    @container (max-width: 680px) {
+      .incident__form { grid-template-columns: minmax(0, 1fr); }
+      .incident__evidence { grid-column: 1; grid-row: auto; width: min(220px, 80%); margin-inline: auto; }
+      .incident__section { grid-column: 1; }
+      .incident__fields { grid-template-columns: minmax(0, 1fr); }
+      .incident__stamp { grid-column: 1; grid-row: auto; }
+    }
 
     /* ---------- Project pages: a newspaper taped to the wood ----------
        Not pixel art: real serif type, newsprint, and red-pen notes in the right margin. */
@@ -1034,42 +2103,626 @@
       .margin-note--arrow::before { display: none; }
     }
 
-    /* ---------- Contact ---------- */
-    .contact__list {
+    /* ---------- Recommendations: a typed list of known accomplices ----------
+       White carbon-paper form, taped to the wall like the Contact record. Each entry: a mugshot
+       (a blank silhouette for now), typed fields, and the person's statement in quotes. */
+    .roster {
+      --type: #26231e;
+      --rule: rgba(38, 35, 30, .5);
+      --stamp: #b3261e;
+      --f-type: "Special Elite", "Courier New", Courier, monospace;
+
+      position: relative;
+      padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 44px) clamp(28px, 4vw, 44px);
+      color: var(--type);
+      font-family: var(--f-type);
+      font-size: 1rem;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      image-rendering: auto;
+      background:
+        radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(140, 115, 60, .16) 100%),
+        repeating-linear-gradient(0deg, transparent 0 3px, rgba(120, 95, 50, .025) 3px 4px),
+        #f6f3ea;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, .25), 0 18px 40px rgba(20, 10, 4, .5);
+    }
+    .roster ::selection { background: #f2cfc9; color: var(--type); }
+    .roster::before,
+    .roster::after {                               /* masking tape */
+      content: "";
+      position: absolute;
+      top: -14px;
+      width: 110px;
+      height: 30px;
+      background: rgba(236, 224, 188, .8);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+      clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 0, 96% 12%, 100% 25%, 96% 40%, 100% 55%, 96% 70%, 100% 85%, 97% 100%,
+                         0 100%, 4% 88%, 0 74%, 4% 60%, 0 46%, 4% 32%, 0 18%);
+    }
+    .roster::before { left: 30%; rotate: 3deg; }
+    .roster::after  { right: 6%; rotate: -4deg; }
+    .roster__agency {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px 16px;
+      padding-bottom: 6px;
+      font-size: .74rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--type);
+    }
+    .roster__title {
+      margin: 14px 0 4px;
+      font-family: var(--f-type);
+      font-size: clamp(1.35rem, 6vw, 3rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: .08em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .roster__sub {
+      margin: 0 0 10px;
+      padding: 4px 0;
+      font-size: .8rem;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+      border-block: 1px solid var(--type);
+    }
+    .roster__list { margin: 0; padding: 0; list-style: none; counter-reset: acc; }
+    .roster__entry {
+      counter-increment: acc;
       display: grid;
+      grid-template-columns: clamp(84px, 16vw, 150px) minmax(0, 1fr);
+      gap: clamp(14px, 3vw, 30px);
+      align-items: start;
+      padding: 22px 0;
+      border-bottom: 1px dashed var(--rule);
+    }
+    .roster__entry:last-child { border-bottom: 0; }
+    .roster__entry:nth-child(even) .roster__mug { rotate: 2deg; }
+    .roster__mug { margin: 0; rotate: -2deg; }
+    .roster__photo {                               /* mugshot backdrop with height lines */
+      position: relative;
+      display: block;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(180deg, transparent 0 calc(12.5% - 1px), rgba(38, 35, 30, .28) calc(12.5% - 1px) 12.5%),
+        #d9d5cb;
+      border: 6px solid #fff;
+      box-shadow: 0 0 0 1px rgba(38, 35, 30, .3), 2px 3px 0 rgba(20, 10, 4, .25);
+    }
+    .roster__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .roster__silhouette,
+    .roster__silhouette::before {                  /* head and shoulders of an unknown person */
+      position: absolute;
+      left: 50%;
+      translate: -50% 0;
+      background: #5e5a52;
+    }
+    .roster__silhouette { bottom: 0; width: 78%; height: 36%; border-radius: 50% 50% 0 0 / 70% 70% 0 0; }
+    .roster__silhouette::before { content: ""; bottom: 88%; width: 52%; aspect-ratio: 1 / 1.15; border-radius: 50%; }
+    .roster__silhouette::after {                   /* the question mark on the face */
+      content: "?";
+      position: absolute;
+      left: 50%;
+      bottom: 118%;
+      translate: -50% 0;
+      font-family: var(--f-type);
+      font-size: clamp(1.4rem, 3.4vw, 2.2rem);
+      color: #d9d5cb;
+    }
+    .roster__mug figcaption {
+      margin-top: 6px;
+      font-size: .72rem;
+      letter-spacing: .14em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .roster__fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 18px; margin: 0; }
+    .roster__fields div { min-width: 0; }
+    .roster__fields dt { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+    .roster__fields dt::before { content: counter(acc) "." ; margin-right: .4em; }
+    .roster__fields div + div dt::before { content: none; }
+    .roster__fields dd { margin: 0; min-height: 1.6em; border-bottom: 1px solid var(--type); }
+    .roster__quote { margin: 16px 0 0; padding: 0; }
+    .roster__statement-label { margin: 0 0 2px; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+    .roster__quote p:last-child { position: relative; display: flex; align-items: flex-start; gap: 6px; margin: 0; }
+    .roster__mark {
+      font-family: "Caveat", "Bradley Hand", cursive;
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: .8;
+      color: #1f3d9e;
+    }
+    .roster__mark--end { align-self: flex-end; line-height: .2; }
+    .roster__lines { flex: 1; display: block; }
+    .roster__lines span { display: block; height: 1.7em; border-bottom: 1px solid var(--rule); }
+    .roster__lines span:last-child { width: 62%; }
+    .roster__note {                                /* red pen in the margin */
+      position: absolute;
+      right: clamp(12px, 4vw, 44px);
+      bottom: 14px;
+      margin: 0;
+      font-family: "Caveat", "Bradley Hand", cursive;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #c2261e;
+      rotate: -4deg;
+    }
+    .roster__stamp {
+      position: absolute;
+      bottom: 18px;
+      left: clamp(16px, 4vw, 44px);
+      margin: 0;
+      padding: 2px 10px;
+      font-family: var(--f-type);
+      font-size: clamp(.8rem, 1.8vw, 1.1rem);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--stamp);
+      border: 3px double var(--stamp);
+      opacity: .75;
+      rotate: -6deg;
+      pointer-events: none;
+    }
+    .roster__list { margin-bottom: 40px; }
+    @media (max-width: 640px) {
+      .roster__fields { grid-template-columns: 1fr; }
+      .roster__sub { letter-spacing: .08em; }
+      .roster__entry { gap: 12px; }
+    }
+
+    /* ---------- Contact: a criminal record taped to the wood ----------
+       Not pixel art: a typewritten police form on manila card, with a mugshot, signature and a red stamp. */
+    .record {
+      --card: #ece3c8;
+      --type: #26231e;
+      --rule: rgba(38, 35, 30, .55);
+      --stamp: #b3261e;
+      --f-type: "Special Elite", "Courier New", Courier, monospace;
+
+      position: relative;
+      padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 40px) clamp(24px, 4vw, 36px);
+      color: var(--type);
+      font-family: var(--f-type);
+      font-size: 1rem;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      image-rendering: auto;
+      background:
+        radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(140, 105, 40, .22) 100%),   /* aged edges */
+        repeating-linear-gradient(0deg, transparent 0 3px, rgba(120, 95, 50, .03) 3px 4px),   /* card grain */
+        var(--card);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, .25), 0 18px 40px rgba(20, 10, 4, .5);
+    }
+    .record ::selection { background: #f2cfc9; color: var(--type); }
+
+    /* masking tape holding the card to the wall */
+    .record::before,
+    .record::after {
+      content: "";
+      position: absolute;
+      top: -14px;
+      width: 110px;
+      height: 30px;
+      background: rgba(236, 224, 188, .8);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+      clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 0, 96% 12%, 100% 25%, 96% 40%, 100% 55%, 96% 70%, 100% 85%, 97% 100%,
+                         0 100%, 4% 88%, 0 74%, 4% 60%, 0 46%, 4% 32%, 0 18%);
+    }
+    .record::before { left: 6%; rotate: -5deg; }
+    .record::after  { right: 6%; rotate: 4deg; }
+
+    /* form header */
+    .record__agency {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px 16px;
+      padding-bottom: 6px;
+      font-size: .74rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--type);
+    }
+    .record__title {
+      margin: 14px 0 4px;
+      font-family: var(--f-type);
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: .08em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .record__sub {
+      margin: 0 0 22px;
+      padding: 4px 0;
+      font-size: .8rem;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+      border-top: 3px double var(--type);
+      border-bottom: 1px solid var(--type);
+    }
+
+    /* the red rubber stamp */
+    .record__stamp {
+      width: fit-content;
+      margin: clamp(28px, 6vw, 56px) auto 0;
+      padding: .2em .55em;
+      font-family: var(--f-type);
+      font-size: clamp(1.2rem, 3.2vw, 1.6rem);
+      letter-spacing: .12em;
+      line-height: 1.15;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--stamp);
+      border: 4px double var(--stamp);
+      border-radius: 6px;
+      rotate: -10deg;
+      opacity: .82;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    /* mugshot + signature on the left, the typed form on the right */
+    .record__body {
+      display: grid;
+      grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+      gap: 24px clamp(18px, 4vw, 36px);
+      align-items: start;
+    }
+    .record__mug { margin: 0; }
+    .record__photo {
+      position: relative;
+      padding: 8px 8px 0;
+      background: #f6f1e2;
+      border: 1px solid var(--type);
+    }
+    .record__photo img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: 50% 20%;
+      filter: grayscale(1) contrast(1.15) sepia(.15);
+    }
+    .record__placard {                               /* the board held under the chin */
+      display: block;
+      margin: -18px 14% 8px;
+      position: relative;
+      padding: 4px 6px;
+      font-size: .7rem;
+      line-height: 1.3;
+      letter-spacing: .08em;
+      text-align: center;
+      text-transform: uppercase;
+      color: #f2efe6;
+      background: #1c1b19;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+    }
+    .record__mug figcaption { margin-top: 6px; font-size: .72rem; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+
+    .record__sig { margin-top: 20px; }
+    .record__sig-title,
+    .record__section-title {
+      margin: 0 0 6px;
+      font-family: var(--f-type);
+      font-size: .78rem;
+      font-weight: 400;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .record__sig-box {                               /* the box the subject signs in */
+      padding: 14px 10px 6px;
+      border: 1px solid var(--type);
+      background: #f6f1e2;
+    }
+    .record__sig-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;                    /* pixel-art signature: keep it crisp */
+      mix-blend-mode: multiply;
+    }
+    .record__sig-box span {
+      display: block;
+      margin-top: 6px;
+      padding-top: 4px;
+      font-size: .6rem;
+      letter-spacing: .08em;
+      text-align: center;
+      text-transform: uppercase;
+      border-top: 1px solid var(--type);
+    }
+
+    /* the typed fields: a label above a ruled line */
+    .record__fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 20px;
+      margin: 0 0 24px;
+    }
+    .record__fields div { min-width: 0; }
+    .record__fields .is-wide { grid-column: 1 / -1; }
+    .record__fields dt { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+    .record__fields dd { margin: 0; padding: 2px 0 3px; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+
+    .record__section { margin: 0 0 24px; }
+    .record__section-title { padding: 3px 0; border-block: 1px solid var(--type); }
+
+    /* known contact methods: the actual links */
+    .record__contacts { width: 100%; border-collapse: collapse; }
+    .record__contacts th,
+    .record__contacts td { padding: 7px 8px 7px 0; text-align: left; vertical-align: baseline; border-bottom: 1px dashed var(--rule); }
+    .record__contacts th { width: 7.5em; font-size: .72rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
+    .record__contacts td { overflow-wrap: anywhere; }
+    .record__contacts a {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: var(--stamp);
+      text-decoration-thickness: 2px;
+      text-underline-offset: .2em;
+    }
+    .record__contacts a:hover { color: var(--stamp); }
+
+    .record__charges { margin: 0; padding: 0; list-style: none; counter-reset: count; }
+    .record__charges li { counter-increment: count; display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px dashed var(--rule); }
+    .record__charges li::before { content: "Ct. " counter(count); flex: none; width: 3.4em; font-size: .78rem; opacity: .75; }
+
+    .record__sign {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-top: 8px;
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .record__sign span { flex: 1 1 220px; padding-top: 18px; border-top: 1px solid var(--type); }
+
+    @media (max-width: 640px) {
+      .record__body { grid-template-columns: minmax(0, 1fr); }
+      .record__side { max-width: 260px; margin-inline: auto; }
+      .record__fields { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* ---------- About: a case file ----------
+       A manila folder with a tab, a paperclipped photo, index cards and a typed surveillance log.
+       Uses the same typewriter font as the Contact record, on darker folder stock so the two read differently. */
+    .case {
+      --folder: #d9b878;
+      --folder-dark: #b8934f;
+      --type: #26231e;
+      --rule: rgba(38, 35, 30, .45);
+      --stamp: #b3261e;
+      --f-type: "Special Elite", "Courier New", Courier, monospace;
+      position: relative;
+      padding-top: 34px;                          /* room for the tab */
+      color: var(--type);
+      font-family: var(--f-type);
+      font-size: 1rem;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      image-rendering: auto;
+    }
+    .case ::selection { background: #f2cfc9; color: var(--type); }
+    .case__tab {                                  /* the folder's label tab */
+      position: absolute;
+      top: 0;
+      left: clamp(16px, 5%, 48px);
+      margin: 0;
+      height: 36px;
+      padding: 8px 28px 0;
+      font-size: .8rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      background: var(--folder);
+      border-radius: 10px 10px 0 0;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25);
+    }
+    .case__folder {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(170px, 240px);
+      gap: 20px clamp(18px, 4vw, 36px);
+      padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 40px) clamp(20px, 3vw, 30px);
+      background:
+        radial-gradient(ellipse at 50% 35%, transparent 60%, rgba(110, 75, 25, .25) 100%),   /* worn edges */
+        repeating-linear-gradient(90deg, transparent 0 5px, rgba(110, 80, 30, .035) 5px 6px), /* card fibers */
+        var(--folder);
+      border-radius: 0 6px 6px 6px;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, .25), 0 18px 40px rgba(20, 10, 4, .5);
+    }
+    .case__head { grid-column: 1 / -1; position: relative; }
+    .case__agency {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px 16px;
+      padding-bottom: 6px;
+      font-size: .74rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--type);
+    }
+    .case__title {
+      margin: 14px 0 4px;
+      font-family: var(--f-type);
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .case__sub {
+      margin: 0;
+      padding: 4px 0;
+      font-size: .8rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      border-top: 3px double var(--type);
+      border-bottom: 1px solid var(--type);
+    }
+    .case__stamp {
+      position: absolute;
+      top: 34px;
+      right: 2%;
+      margin: 0;
+      padding: .15em .5em;
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--stamp);
+      border: 4px double var(--stamp);
+      border-radius: 6px;
+      rotate: 8deg;
+      opacity: .8;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    /* the photo, paperclipped to the folder */
+    .case__photo {
+      grid-column: 2;
+      grid-row: 2;
+      position: relative;
+      margin: 8px 0 0;
+      padding: 8px 8px 6px;
+      background: #f6f1e2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+      rotate: 2deg;
+      align-self: start;
+    }
+    .case__photo::before {                        /* the paperclip */
+      content: "";
+      position: absolute;
+      top: -16px;
+      left: 22%;
+      width: 16px;
+      height: 46px;
+      border: 3px solid #8d9196;
+      border-radius: 8px;
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, .2);
+      rotate: -4deg;
+    }
+    .case__photo img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: 50% 25%;
+      filter: grayscale(1) contrast(1.1) sepia(.2);
+    }
+    .case__photo figcaption { margin-top: 6px; font-size: .68rem; letter-spacing: .1em; text-align: center; text-transform: uppercase; }
+
+    .case__section { grid-column: 1; min-width: 0; }
+    .case__section--wide { grid-column: 1 / -1; }
+    .case__section-title {
+      display: inline-block;
+      margin: 6px 0 4px;
+      padding: 2px 10px;
+      font-family: var(--f-type);
+      font-size: .82rem;
+      font-weight: 400;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #f2ead6;
+      background: var(--type);
+    }
+    .case__note { margin: 0 0 12px; font-size: .85rem; opacity: .8; }
+
+    /* Exhibit A: the subject's statement, typed on a white sheet */
+    .case__statement {
+      margin: 0;
+      padding: 14px 18px;
+      font-size: .95rem;
+      line-height: 1.6;
+      background: #f6f1e2;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+      border-left: 3px solid var(--stamp);
+    }
+
+    /* Exhibit B: index cards */
+    .case__cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
-      margin: 24px 0 0;
+      margin: 0;
       padding: 0;
       list-style: none;
     }
-    .contact__list a {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 16px;
-      background: var(--cream);
-      text-decoration: none;
-      box-shadow: 0 0 0 var(--px) var(--ink);
-      overflow-wrap: anywhere;
+    .case__card {
+      padding: 12px 14px 14px;
+      font-size: .9rem;
+      line-height: 1.55;
+      background:
+        linear-gradient(#d9605a, #d9605a) 0 2.1em / 100% 1px no-repeat,          /* the red header line */
+        repeating-linear-gradient(transparent 0 calc(1.4em - 1px), rgba(80, 120, 170, .3) calc(1.4em - 1px) 1.4em) 0 2.1em / 100% calc(100% - 2.1em) no-repeat,
+        #fbf8ef;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .25);
+      rotate: var(--cr, 0deg);
     }
-    .contact__list a:hover { background: #fff; }
-    .contact__icon {
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: 36px;
-      height: 36px;
-      font-family: var(--f-title);
-      font-size: .6rem;
-      color: var(--cream);
-      background: var(--c, var(--berry));
-      box-shadow: 0 0 0 2px var(--ink);
-    }
-    .contact__label {
+    .case__card:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* an odd card out takes the whole row */
+    .case__card b {
       display: block;
-      font-family: var(--f-title);
-      font-size: .55rem;
-      margin-bottom: 4px;
+      margin-bottom: .55em;
+      font-weight: 400;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    /* Exhibit B: the typed log, on a white sheet */
+    .case__log {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+      background: #f6f1e2;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+    }
+    .case__log th {
+      padding: 6px 10px;
+      font-size: .7rem;
+      font-weight: 400;
+      letter-spacing: .14em;
+      text-align: left;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--type);
+    }
+    .case__log td { padding: 7px 10px; vertical-align: top; border-bottom: 1px dashed var(--rule); }
+    .case__log td:first-child { width: 9.5em; white-space: nowrap; font-size: .78rem; letter-spacing: .04em; }
+    .case__log td:nth-child(2) { width: 12em; text-transform: uppercase; font-size: .78rem; letter-spacing: .08em; }
+
+    .case__foot {
+      grid-column: 1 / -1;
+      margin: 4px 0 0;
+      padding-top: 10px;
+      font-size: .78rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      border-top: 1px solid var(--type);
+    }
+    .case__foot a { color: inherit; }
+    .case__foot a:hover { color: var(--stamp); }
+
+    @media (max-width: 720px) {
+      .case__folder { grid-template-columns: minmax(0, 1fr); }
+      .case__photo { grid-column: 1; grid-row: auto; max-width: 240px; margin-inline: auto; }
+      .case__section { grid-column: 1; }
+      .case__cards { grid-template-columns: minmax(0, 1fr); }
+      .case__stamp { position: static; display: inline-block; margin-top: 10px; }
+      .case__log thead { display: none; }
+      .case__log, .case__log tbody, .case__log tr, .case__log td { display: block; width: auto; }
+      .case__log tr { padding: 6px 10px; border-bottom: 1px dashed var(--rule); }
+      .case__log td { padding: 1px 0; border: 0; }
     }
 
     /* =====================================================
@@ -1096,13 +2749,13 @@
 <body>
   <header class="topbar">
     <div class="wrap">
-      <a class="topbar__name" href="#home">Ky Kendall</a>
+      <a class="topbar__name" href="#home"><span class="topbar__kicker" aria-hidden="true">The Kendall Times</span><span class="topbar__head">Ky Kendall</span></a>
       <nav aria-label="Main">
-        <a class="btn" href="#about">About</a>
-        <a class="btn" href="#projects">Projects</a>
-        <a class="btn" href="#experience">Experience</a>
-        <a class="btn" href="#recommendations">Recommendations</a>
-        <a class="btn" href="#contact">Contact</a>
+        <a class="nav-clip" href="#about"><span class="clip__bit is-b">About</span></a>
+        <a class="nav-clip" href="#projects"><span class="clip__bit is-b">Projects</span></a>
+        <a class="nav-clip" href="#experience"><span class="clip__bit is-b">Experience</span></a>
+        <a class="nav-clip" href="#recommendations"><span class="clip__bit is-b">Recommendations</span></a>
+        <a class="nav-clip" href="#contact"><span class="clip__bit is-b">Contact</span></a>
       </nav>
     </div>
   </header>
@@ -1124,20 +2777,22 @@
       <div class="board">
 
         <!-- you, in the middle (click for the About page) -->
-        <a class="pin pin--me" id="pin-me" href="#about" style="--x: 50%; --y: 50%; --mx: 50%; --my: 69%; --r: -2deg"
+        <a class="pin pin--portrait" id="pin-me" href="#about" style="--x: 53%; --y: 52%; --mx: 50%; --my: 80.1%; --r: -2deg"
              data-connect="pin-1 pin-2 pin-li pin-gh pin-em">
-          <span class="pin__card">
-            <img class="pin__photo" src="assets/mugshot.png" width="798" height="979"
+          <span class="portrait">
+            <img src="assets/mugshot.png" width="798" height="979"
                  alt="Ky smiling in front of a tree, wearing a denim jacket">
-            <h1 class="pin__caption" id="home-title">Ky Kendall</h1>
           </span>
+          <h1 class="clip clip--name" id="home-title" style="--x: 50%; --y: 3.5%; --mx: 50%; --my: 3.2%; --r: 2deg">
+            <span class="clip__bit is-a">Ky Kendall</span>
+          </h1>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
 
         <!-- the big landscape sheet on the left, with the three contact polaroids pinned across its bottom.
              Their --x / --y are % of the SHEET (not the board). To change the picture, replace the
              <span class="sheet__picture"> with <img class="sheet__picture" src="..." alt="...">. -->
-        <div class="sheet" style="--x: 21%; --y: 46%; --mx: 50%; --my: 20.5%; --r: -1.5deg">
+        <div class="sheet" style="--x: 21%; --y: 46%; --mx: 50%; --my: 18.5%; --r: -1.5deg">
           <img class="sheet__picture" src="assets/wc_map.png" alt="Map of Whitman College">
           <a class="pin pin--paper" id="pin-li" href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer"
              style="--x: 50%; --y: calc(94% + var(--w) * 2 / 3); --r: 3deg" aria-label="LinkedIn: in/ky-k">
@@ -1167,58 +2822,94 @@
 
         <!-- contact sticky notes, one under each polaroid -->
         <a class="note note--green note--contact" href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer"
-           style="--x: 31%; --y: 90%; --mx: 50%; --my: 45.5%; --r: -4deg"><p>linkedin.com/<wbr>in/ky-k</p></a>
+           style="--x: 31%; --y: 90%; --mx: 50%; --my: 41.2%; --r: -4deg"><p>linkedin.com/<wbr>in/ky-k</p></a>
         <a class="note note--green note--contact" href="https://github.com/kycreativeworld" target="_blank" rel="noopener noreferrer"
-           style="--x: 7%; --y: 35%; --mx: 17%; --my: 28.5%; --r: 5deg"><p>kycreative<wbr>world</p></a>
+           style="--x: 7%; --y: 35%; --mx: 17%; --my: 25.8%; --r: 5deg"><p>kycreative<wbr>world</p></a>
         <a class="note note--green note--contact" href="mailto:kylan.s.kendall@gmail.com"
-           style="--x: 33.5%; --y: 21%; --mx: 83%; --my: 28.5%; --r: 4deg"><p>kylan.s<wbr>.kendall<wbr>@gmail.com</p></a>
+           style="--x: 39%; --y: 21%; --mx: 83%; --my: 25.8%; --r: 4deg"><p>kylan.s<wbr>.kendall<wbr>@gmail.com</p></a>
 
         <!-- sticky notes -->
-        <a class="note note--green" href="#contact" style="--x: 7%; --y: 11%; --mx: 17%; --my: 5.5%; --r: 3deg">
+        <a class="note note--green" href="#contact" style="--x: 6.5%; --y: 11%; --mx: 17%; --my: 5%; --r: 3deg">
           <p>Known contacts</p>
         </a>
-        <a class="note note--yellow" href="#about" style="--x: 60%; --y: 47%; --mx: 83%; --my: 75%; --r: 3deg">
+
+        <!-- criminal record, the size of the map turned upright, tucked under it (click for the Contact page) -->
+        <a class="pin pin--record" id="pin-rec" href="#contact" style="--x: 23.5%; --y: 31%; --mx: 50%; --my: 30.8%; --r: 3deg"
+           aria-label="Criminal record: contact Ky">
+          <span class="minirec" aria-hidden="true">
+            <span class="minirec__no">No. 0001</span>
+            <span class="minirec__title">Criminal Record</span>
+            <span class="minirec__row">
+              <img src="assets/mugshot.png" width="798" height="979" alt="">
+              <span class="minirec__fields"><span>Kendall</span><span>Ky</span><span>At large</span></span>
+            </span>
+            <span class="minirec__lines"><span></span><span></span><span></span></span>
+            <span class="minirec__stamp">Wanted</span>
+          </span>
+          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+        </a>
+        <a class="note note--yellow" href="#about" style="--x: 69%; --y: 48%; --mx: 83%; --my: 83.7%; --r: 3deg">
           <p>Who is he? <br><---</p>
         </a>
-        <a class="note note--pink" href="#recommendations" style="--x: 66%; --y: 12%; --mx: 83%; --my: 5.5%; --r: 3deg">
+        <a class="note note--pink" href="#recommendations" style="--x: 71%; --y: 82%; --mx: 83%; --my: 5%; --r: -2deg">
           <p>Accomplices</p>
         </a>
-        <a class="note note--purple" href="#experience" style="--x: 74%; --y: 68%; --mx: 50%; --my: 5.5%; --r: -3deg">
+        <a class="note note--purple" href="#experience" style="--x: 90%; --y: 26%; --mx: 50%; --my: 5%; --r: 3deg; z-index: 2">
           <p>Calling cards</p>
         </a>
 
         <!-- newspaper clippings. The first two have fixed words; the others (data-random) get a random opening +
              a random ending, picked in the script below. The text here is what shows without JavaScript. -->
-        <p class="clip" style="--x: 21%; --y: 19%; --mx: 50%; --my: 10.6%; --r: -3deg">
+        <p class="clip" style="--x: 24%; --y: 29%; --mx: 50%; --my: 9.6%; --r: -3deg">
           <span class="clip__bit is-c">was seen at</span>
         </p>
-        <p class="clip" style="--x: 53%; --y: 23%; --mx: 50%; --my: 50.5%; --r: -2deg">
+        <p class="clip" style="--x: 54%; --y: 12%; --mx: 50%; --my: 46.6%; --r: -2deg">
           <span class="clip__bit">Software developer</span>
         </p>
-        <p class="clip" style="--x: 49%; --y: 78%; --mx: 50%; --my: 84%; --r: 2deg">
+        <p class="clip" style="--x: 53%; --y: 91%; --mx: 50%; --my: 95.9%; --r: 2deg">
           <span class="clip__bit">Human-centered designer</span>
         </p>
-        <p class="clip" data-random style="--x: 83%; --y: 84%; --mx: 50%; --my: 90%; --r: -3deg" aria-hidden="true">
-          <span class="clip__bit">For years,</span><span class="clip__bit">the story began.</span>
-        </p>
-        <p class="clip" data-random style="--x: 82%; --y: 92%; --mx: 50%; --my: 96%; --r: 2deg" aria-hidden="true">
-          <span class="clip__bit">After hard work,</span><span class="clip__bit">it all came together.</span>
+        <!-- his signature, cut out and stuck over the corner of the incident report -->
+        <p class="clip clip--sign" style="--x: 88%; --y: 92%; --mx: 61%; --my: 67%; --r: -4deg">
+          <span class="clip__bit is-c">Signed</span><span class="clip__bit is-a"><img src="assets/Ky%20Kendall%20Signature.png" width="120" height="24" alt="Ky Kendall's signature"></span>
         </p>
 
         <!-- links to the other boards -->
-        <a class="pin pin--news" id="pin-1" href="#projects" style="--x: 86%; --y: 19%; --mx: 27%; --my: 56.5%; --r: 4deg" aria-label="Projects">
-          <span class="news">
+        <a class="pin pin--news pin--page" id="pin-1" href="#projects" style="--x: 79%; --y: 30%; --mx: 30%; --my: 55.3%; --r: -3deg" aria-label="Projects">
+          <span class="news news--page">
             <img src="assets/project%20pages/The%20Kendall%20Times.png" alt="The Kendall Times" onerror="this.replaceWith(this.alt)">
-            <span class="news__rule"></span>
+            <span class="news__dateline" aria-hidden="true"><span>Vol. I</span><span>Walla Walla</span><span>Five cents</span></span>
             <span class="news__heading">Projects</span>
-            <span class="news__lines"><span></span><span></span><span></span></span>
+            <span class="news__deck" aria-hidden="true">Suspect's latest works uncovered</span>
+            <span class="news__photo" aria-hidden="true"></span>
+            <span class="news__cols" aria-hidden="true">
+              <span class="news__lines"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+              <span class="news__lines"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+            </span>
           </span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
-        <a class="pin" id="pin-2" href="#experience" style="--x: 89%; --y: 55%; --mx: 83%; --my: 57%; --r: -4deg">
-          <span class="pin__card">
-            <span class="pin__photo" style="--c: var(--amber)" aria-hidden="true"></span>
-            <span class="pin__caption">Experience</span>
+        <a class="pin pin--report pin--page" id="pin-2" href="#experience" style="--x: 88%; --y: 64%; --mx: 70%; --my: 60.2%; --r: 4deg" aria-label="Experience">
+          <span class="mini-report mini-report--page" aria-hidden="true">
+            <span class="mini-report__agency"><span>Dept. of Portfolio Design</span><span>No. EXP</span></span>
+            <span class="mini-report__title">Incident Report</span>
+            <span class="mini-report__box">
+              <span class="mini-report__label">1. Incident</span>
+              <span class="mini-report__hand">Experience</span>
+            </span>
+            <span class="mini-report__box mini-report__box--checks">
+              <span class="mini-report__label">2. Case status</span>
+              <span class="mini-report__checks"><span class="is-checked">Open</span><span>Closed</span></span>
+            </span>
+            <span class="mini-report__box">
+              <span class="mini-report__label">3. Location</span>
+              <span class="mini-report__hand mini-report__hand--sm">Walla Walla, WA</span>
+            </span>
+            <span class="mini-report__box mini-report__box--narrative">
+              <span class="mini-report__label">4. Narrative</span>
+              <span class="mini-report__lines"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+            </span>
+            <span class="mini-report__sign"><span>Reporting officer</span><span>Badge no.</span></span>
           </span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
@@ -1233,59 +2924,74 @@
          The note text is placeholder: replace it with your own words.
          To add a note, copy a <div class="pin pin--note"> block, give it a new id,
          and add that id to data-connect on the photo. -->
-    <section class="view view--board" data-view="about" tabindex="-1" aria-labelledby="about-title">
-      <div class="board">
-        <a class="btn board__back" href="#home"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</a>
-        <h2 class="sr-only" id="about-title">About</h2>
+    <!-- ================= ABOUT: CASE FILE =================
+         A manila folder opened on the desk. Two sections:
+           Motive            professional interests, in <p class="case__statement">
+           Known activities  hobbies, one <li class="case__card"> each (index cards; --cr tilts each) -->
+    <section class="view case" data-view="about" tabindex="-1" aria-labelledby="about-title">
+      <a class="nav-clip page-back" href="#home"><span class="clip__bit is-b"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</span></a>
+      <p class="case__tab" aria-hidden="true">Case No. KK-0001</p>
+      <div class="case__folder">
+        <header class="case__head">
+          <div class="case__agency">
+            <span>Department of Portfolio Design</span>
+            <span>Open investigation</span>
+          </div>
+          <h2 class="case__title" id="about-title">Case File</h2>
+          <p class="case__sub">Subject: Kendall, Ky &middot; Human-centered designer &amp; software developer</p>
+          <p class="case__stamp" aria-hidden="true">Confidential</p>
+        </header>
 
-        <div class="pin pin--me" id="about-me" style="--x: 50%; --y: 50%; --mx: 50%; --my: 51%; --r: 2deg"
-             data-connect="about-1 about-2 about-3 about-4">
-          <span class="pin__card">
-            <img class="pin__photo" src="assets/mugshot.png" width="798" height="979"
-                 alt="Ky smiling in front of a tree, wearing a denim jacket">
-            <span class="pin__caption">Ky Kendall</span>
-          </span>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </div>
+        <figure class="case__photo">
+          <img src="assets/mugshot.png" width="798" height="979"
+               alt="Ky smiling in front of a tree, wearing a denim jacket">
+          <figcaption>Surveillance photo &middot; Walla Walla, WA</figcaption>
+        </figure>
 
-        <div class="pin pin--note" id="about-1" style="--x: 21%; --y: 28%; --mx: 27%; --my: 19%; --r: -4deg">
-          <p class="pin__note pin__note--text note--yellow">I design for people first: how they think, feel, and move through the things I make.</p>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </div>
-        <div class="pin pin--note" id="about-2" style="--x: 79%; --y: 27%; --mx: 73%; --my: 18%; --r: 3deg">
-          <p class="pin__note pin__note--text note--green">I love design that feels warm and familiar, with a little edge.</p>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </div>
-        <div class="pin pin--note" id="about-3" style="--x: 22%; --y: 73%; --mx: 27%; --my: 84%; --r: 3deg">
-          <p class="pin__note pin__note--text note--pink">[Your background: where you study or work, and what you're looking for.]</p>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </div>
-        <div class="pin pin--note" id="about-4" style="--x: 78%; --y: 72%; --mx: 73%; --my: 85%; --r: -3deg">
-          <p class="pin__note pin__note--text note--purple">Skills: user research, visual design, prototyping, front-end code</p>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </div>
+        <section class="case__section" aria-labelledby="case-motive">
+          <h3 class="case__section-title" id="case-motive">Exhibit A &middot; Motive</h3>
+          <p class="case__note">Professional interests, as stated by the subject:</p>
+          <p class="case__statement">My true passion when it comes to programming is building apps and websites that people use and say &ldquo;why isn&rsquo;t everything this natural to use&rdquo; and &ldquo;I&rsquo;ve been looking for something like this, but didn&rsquo;t know where to find it.&rdquo;</p>
+        </section>
 
-        <svg class="board__strings" aria-hidden="true"></svg>
+        <section class="case__section case__section--wide" aria-labelledby="case-activity">
+          <h3 class="case__section-title" id="case-activity">Exhibit B &middot; Known activities</h3>
+          <p class="case__note">Hobbies, compiled from witness reports and public records.</p>
+          <ul class="case__cards">
+            <li class="case__card" style="--cr: -1deg">
+              <b>Theater &middot; actor, scriptwriter</b>
+              I love the theater. I&rsquo;ve performed in a number of plays as an actor and have written a one-act play for a stage performance. In my free time, I regularly view live plays and movies.
+            </li>
+            <li class="case__card" style="--cr: 1deg">
+              <b>Ninja &middot; competitor</b>
+              I&rsquo;ve spent a few years doing competitive ninja, a sport popularized by the TV show American Ninja Warrior. In 2024 and 2025, I competed at the Ultimate Ninja Athlete Association&rsquo;s World Series Finals.
+            </li>
+          </ul>
+        </section>
+
+        <p class="case__foot">See also: <a href="#experience">Experience</a> &middot; <a href="#projects">Projects</a> &middot; <a href="#contact">Criminal record</a></p>
       </div>
     </section>
 
     <!-- ================= PROJECTS BOARD =================
-         Each project: a pinned polaroid linking to its page, with a sticky note on its corner.
+         Each project: a pinned newspaper front page linking to its page (headline, photo, lines of text),
+         with a sticky note on its corner. Put the project's picture in <span class="news__photo"> as an <img>;
+         left empty, it shows a grey halftone placeholder.
            --sr            tilt of the corner note
            note--COLOR     yellow, green, pink or purple
-         To add one, copy an <a class="pin"> block, give it a new id, and add that id
+         To add one, copy an <a class="pin pin--front"> block, give it a new id, and add that id
          to data-connect on your photo (id="proj-me") so the string reaches it. -->
     <section class="view view--board" data-view="projects" tabindex="-1" aria-labelledby="projects-title">
       <div class="board">
-        <a class="btn board__back" href="#home"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</a>
+        <a class="nav-clip board__back" href="#home"><span class="clip__bit is-b"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</span></a>
 
         <!-- title note (unpinned) -->
-        <div class="note note--yellow note--title" style="--x: 34%; --y: 25%; --mx: 36%; --my: 21%; --r: -2deg">
+        <div class="note note--yellow note--title" style="--x: 40%; --y: 21%; --mx: 28%; --my: 10%; --r: -2deg">
           <h2 id="projects-title">Projects</h2>
         </div>
 
         <!-- you, pinned in the top-right corner; the string runs from here to each project -->
-        <div class="pin" id="proj-me" style="--x: 87%; --y: 21%; --mx: 77%; --my: 15%; --r: 4deg"
+        <div class="pin" id="proj-me" style="--x: 85%; --y: 27%; --mx: 72%; --my: 13%; --r: 4deg"
              data-connect="proj-1 proj-2 proj-3">
           <span class="pin__card">
             <img class="pin__photo" src="assets/mugshot.png" width="798" height="979"
@@ -1295,28 +3001,38 @@
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </div>
 
-        <a class="pin" id="proj-1" href="#project-one" style="--x: 20%; --y: 60%; --mx: 28%; --my: 41%; --r: -5deg; --sr: 7deg">
-          <span class="pin__card">
-            <span class="pin__photo" style="--c: var(--sky)" aria-hidden="true"></span>
-            <span class="pin__caption">Reusing Your Whit</span>
+        <a class="pin pin--front" id="proj-1" href="#project-one" style="--x: 15%; --y: 66%; --mx: 32%; --my: 38%; --r: -5deg; --sr: 7deg">
+          <span class="news news--front">
+            <img src="assets/project%20pages/The%20Kendall%20Times.png" alt="" onerror="this.remove()">
+            <span class="news__rule"></span>
+            <span class="news__heading">Reusing Your Whit</span>
+            <span class="news__photo"><img src="assets/project%20pages/Reusing%20Your%20Whit/Shop%20Page%20Top%20Final%20Product.png"
+                 width="1822" height="1898" alt="The top of the Reusing Your Whit shop page"></span>
+            <span class="news__lines"><span></span><span></span><span></span></span>
           </span>
           <span class="pin__sticky note--pink" style="right: calc(var(--w) * -.65)">Designing an on-campus thrift store.</span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
 
-        <a class="pin" id="proj-2" href="#project-two" style="--x: 50%; --y: 66%; --mx: 68%; --my: 58%; --r: 3deg; --sr: -6deg">
-          <span class="pin__card">
-            <span class="pin__photo" style="--c: var(--amber)" aria-hidden="true"></span>
-            <span class="pin__caption">Project Two</span>
+        <a class="pin pin--front" id="proj-2" href="#project-two" style="--x: 48%; --y: 68%; --mx: 58%; --my: 62%; --r: 3deg; --sr: -6deg">
+          <span class="news news--front">
+            <img src="assets/project%20pages/The%20Kendall%20Times.png" alt="" onerror="this.remove()">
+            <span class="news__rule"></span>
+            <span class="news__heading">Project Two</span>
+            <span class="news__photo" aria-hidden="true"></span>
+            <span class="news__lines"><span></span><span></span><span></span></span>
           </span>
           <span class="pin__sticky note--green">One line about this project.</span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
         </a>
 
-        <a class="pin" id="proj-3" href="#project-three" style="--x: 80%; --y: 60%; --mx: 28%; --my: 77%; --r: 6deg; --sr: 5deg">
-          <span class="pin__card">
-            <span class="pin__photo" style="--c: var(--leaf)" aria-hidden="true"></span>
-            <span class="pin__caption">Project Three</span>
+        <a class="pin pin--front" id="proj-3" href="#project-three" style="--x: 79%; --y: 74.5%; --mx: 32%; --my: 86%; --r: 6deg; --sr: 5deg">
+          <span class="news news--front">
+            <img src="assets/project%20pages/The%20Kendall%20Times.png" alt="" onerror="this.remove()">
+            <span class="news__rule"></span>
+            <span class="news__heading">Project Three</span>
+            <span class="news__photo" aria-hidden="true"></span>
+            <span class="news__lines"><span></span><span></span><span></span></span>
           </span>
           <span class="pin__sticky note--purple">One line about this project.</span>
           <img class="pin__tack" src="assets/investigation_pin.png" alt="">
@@ -1327,95 +3043,356 @@
     </section>
 
     <!-- ================= EXPERIENCE BOARD =================
-         Jobs are polaroids that open their own page (data-view="exp-..."), with role + dates on the corner note.
-         Education, skills and extracurriculars are pinned notes. All of them are tied to your photo (id="exp-me").
+         A timeline of events, like piecing together how a heist was pulled off. This board grows to fit what's on it:
+           .board__zone--top   the scrawled question, a clipping, two notes (placed with --x/--y, phones --mx/--my)
+           .tl                 the incident reports side by side in date order, each with a dated scrap pinned on top
+           Every bit of handwriting is on a torn paper scrap (.scrap).
+         Incident reports (.incident):
+           incident--canary / incident--pink   which carbon copy is on top (none = white)
+           incident__form--coffee              adds a coffee ring
+           incident__checks                    move class="is-checked" (and its sr-only text) to Open or Closed
+           incident__stamp                     the stamp's words; --str is its tilt
+           --r on the report / --sr on its scrap   their tilt
          Newspaper clippings: one <p class="clip"> per line; each <span class="clip__bit"> is one torn strip.
-           is-a / is-b / is-c / is-d   type style of a strip (plain, caps, chunky caps, yellow highlight)
-         The script builds each strip from overlapping newspaper pieces, so any length of text works. -->
+           is-a / is-b / is-c / is-d   type style of a strip (plain, caps, chunky caps, yellow highlight) -->
     <section class="view view--board" data-view="experience" tabindex="-1" aria-labelledby="experience-title">
-      <div class="board">
-        <a class="btn board__back" href="#home"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</a>
+      <div class="board board--flow">
+        <a class="nav-clip board__back" href="#home"><span class="clip__bit is-b"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</span></a>
 
-        <!-- title note (unpinned) -->
-        <div class="note note--yellow note--title" style="--x: 13%; --y: 26%; --mx: 72%; --my: 7%; --r: -3deg">
-          <h2 class="is-long" id="experience-title">Experience</h2>
-        </div>
+        <div class="board__zone board__zone--top">
 
-        <!-- you, near the top; the string runs from here to everything else -->
-        <div class="pin" id="exp-me" style="--x: 50%; --y: 22%; --mx: 30%; --my: 13%; --r: -3deg"
-             data-connect="exp-1 exp-2 exp-3 exp-edu exp-skills exp-extra">
-          <span class="pin__card">
-            <img class="pin__photo" src="assets/mugshot.png" width="798" height="979"
-                 alt="Ky smiling in front of a tree, wearing a denim jacket">
-            <span class="pin__caption">Ky Kendall</span>
-          </span>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </div>
-
-        <!-- pinned notes -->
-        <div class="pin pin--note" id="exp-skills" style="--x: 31%; --y: 30%; --mx: 28%; --my: 29%; --r: 3deg">
-          <p class="pin__note pin__note--text note--pink">Skills: Python, C++, Stable Diffusion, LLMs, Premiere Pro, Canva</p>
-        </div>
-        <div class="pin pin--note" id="exp-edu" style="--x: 69%; --y: 27%; --mx: 72%; --my: 21%; --r: -2deg">
-          <p class="pin__note pin__note--text note--green">B.A. Computer Science, Whitman College (expected 2029)</p>
-        </div>
-        <div class="pin pin--note" id="exp-extra" style="--x: 87%; --y: 30%; --mx: 72%; --my: 35.5%; --r: 4deg">
-          <p class="pin__note pin__note--text note--purple">ACM Club Secretary. Theater acting &amp; scriptwriting.</p>
-        </div>
-
-        <!-- jobs -->
-        <a class="pin" id="exp-1" href="#exp-studio" style="--x: 18%; --y: 70%; --mx: 27%; --my: 52%; --r: -4deg; --sr: 6deg">
-          <span class="pin__card">
-            <img class="pin__photo pin__photo--pixel" src="assets/experiences page/studio_ai_video.png" width="32" height="32" alt="">
-            <span class="pin__caption">Studio AI Education</span>
-          </span>
-          <span class="pin__sticky pin__sticky--high note--yellow">Curriculum Designer<br>2024&ndash;now</span>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </a>
-        <a class="pin" id="exp-2" href="#exp-whitman" style="--x: 50%; --y: 72%; --mx: 64%; --my: 58.5%; --r: 3deg; --sr: -5deg">
-          <span class="pin__card">
-            <img class="pin__photo pin__photo--pixel" src="assets/experiences page/wcts_computer.png" width="32" height="32" alt="">
-            <span class="pin__caption">Whitman Tech Services</span>
-          </span>
-          <span class="pin__sticky pin__sticky--high note--green">Student Consultant<br>2026&ndash;now</span>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </a>
-        <a class="pin" id="exp-3" href="#exp-ninjas" style="--x: 81%; --y: 69%; --mx: 27%; --my: 67%; --r: 5deg; --sr: 7deg">
-          <span class="pin__card">
-            <img class="pin__photo pin__photo--pixel" src="assets/experiences page/code_ninjas_usb.png" width="32" height="32" alt="">
-            <span class="pin__caption">Code Ninjas</span>
-          </span>
-          <span class="pin__sticky pin__sticky--high note--pink">Coding Instructor<br>2022&ndash;2023</span>
-          <img class="pin__tack" src="assets/investigation_pin.png" alt="">
-        </a>
-
-        <!-- newspaper clippings: headlines from the resume -->
-        <p class="clip" style="--x: 22%; --y: 50%; --mx: 50%; --my: 77%; --r: -2deg">
-          <span class="clip__bit is-d">Lead editor</span><span class="clip__bit is-a">on 3 AI video courses</span>
-        </p>
-        <p class="clip" style="--x: 73%; --y: 49%; --mx: 50%; --my: 43.5%; --r: 2deg">
+        <!-- the board's title, for screen readers only, and the scrawled question on a paper scrap -->
+        <h2 class="sr-only" id="experience-title">Experience</h2>
+        <p class="tl-heading scrap"><strong>How'd he pull it off?</strong><small>a timeline of events</small></p>
+        <p class="clip" style="--x: 8.5%; --y: 80%; --mx: 50%; --my: 47%; --r: 2deg">
           <span class="clip__bit is-c">3.97 GPA</span><span class="clip__bit is-b">Dean's List</span>
         </p>
-        <p class="clip" style="--x: 30%; --y: 93%; --mx: 50%; --my: 84.5%; --r: 1deg">
+
+        <!-- what he had going in -->
+        <div class="pin pin--note" id="exp-skills" style="--x: 72%; --y: 50%; --mx: 27%; --my: 70%; --r: 3deg">
+          <p class="pin__note pin__note--text note--pink">Tools of the trade: Python, C++, Stable Diffusion, LLMs, Premiere Pro, Canva</p>
+        </div>
+        <div class="pin pin--note" id="exp-extra" style="--x: 85%; --y: 52%; --mx: 73%; --my: 73%; --r: -3deg">
+          <p class="pin__note pin__note--text note--purple">Known associates: ACM Club (secretary), theater acting &amp; scriptwriting</p>
+        </div>
+
+        </div>
+
+        <!-- the timeline: the events side by side in date order (top to bottom on phones), one column each (--step).
+             Each report has its dated scrap (.tl-stop) pinned over its top edge; the red string ties scrap to scrap.
+             To add an event: copy an <article class="incident tl-report"> + its <div class="tl-stop">, give both the
+             next --step, point the previous scrap's data-connect at the new scrap's id, and add a column to .tl's
+             grid-template-columns. -->
+        <div class="tl">
+          <article class="incident tl-report" id="exp-ninjas" style="--step: 1; --r: -0.8deg" aria-labelledby="exp-ninjas-title">
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+    <div class="incident__form">
+            <header class="incident__head">
+              <div class="incident__agency">
+                <span>Department of Portfolio Design</span>
+                <span>Report No. EXP-001</span>
+              </div>
+              <p class="incident__formname">Incident Report<small>Step 1 of 4 in the timeline of events</small></p>
+            </header>
+
+            <dl class="incident__fields">
+              <div class="incident__box is-wide"><dt>1. Incident (employer)</dt><dd><h3 class="incident__hand incident__name" id="exp-ninjas-title">Code Ninjas</h3></dd></div>
+              <div class="incident__box is-wide"><dt>2. Subject's role</dt><dd>Coding Instructor</dd></div>
+              <div class="incident__box"><dt>3. Date(s) of occurrence</dt><dd>Jul 2022 &ndash; Jul 2023</dd></div>
+              <div class="incident__box"><dt>4. Location</dt><dd>South Jordan, UT</dd></div>
+              <div class="incident__box is-wide"><dt>5. Case status</dt><dd><ul class="incident__checks"><li>Open</li><li class="is-checked">Closed<span class="sr-only"> (checked)</span></li></ul></dd></div>
+            </dl>
+
+            <figure class="incident__evidence">
+              <span class="incident__evidence-band" aria-hidden="true">EVIDENCE</span>
+              <img src="assets/experiences page/code_ninjas_usb.png" width="32" height="32" alt="">
+              <figcaption>Item 01<span>USB drive, recovered at the dojo</span></figcaption>
+            </figure>
+
+            <section class="incident__section" aria-labelledby="exp-ninjas-sum">
+              <h4 class="incident__section-title" id="exp-ninjas-sum">6. Summary of incident</h4>
+              <p class="incident__summary">Subject learned programming by teaching kids to code, debug, and design their own games.</p>
+            </section>
+
+            <section class="incident__section incident__section--wide" aria-labelledby="exp-ninjas-facts">
+              <h4 class="incident__section-title" id="exp-ninjas-facts">7. Statement of facts</h4>
+              <ol class="incident__facts">
+                <li>Provided coding instruction to youths for a year-round program.</li>
+                <li>Diagnosed and debugged student code errors daily.</li>
+                <li>Taught game design summer camps for kids of a variety of ages.</li>
+                <li>Worked with the instructional team to design custom curriculum.</li>
+              </ol>
+            </section>
+
+            <div class="incident__sign">
+              <div>
+                <p class="incident__hand"><img src="assets/Ky%20Kendall%20Signature.png" width="120" height="24" alt="Ky Kendall's signature"></p>
+                <span class="incident__label">Reporting officer</span>
+              </div>
+              <div>
+                <p class="incident__hand">#0001</p>
+                <span class="incident__label">Badge no.</span>
+              </div>
+            </div>
+            <p class="incident__copyline"><b>White</b> &middot; File / Canary &middot; Investigator / Pink &middot; Subject</p>
+            <p class="incident__stamp" style="--str: -9deg" aria-hidden="true">Case<br>closed</p>
+          </div>
+          </article>
+          <div class="tl-stop" id="tl-stop-ninjas" data-connect="tl-stop-studio" style="--step: 1; --sr: -2deg">
+            <p class="tl-step scrap"><b>Jul 2022 &middot; Step 1</b> Learns programing, teaching kids to code</p>
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+          </div>
+
+          <article class="incident tl-report incident--canary" id="exp-studio" style="--step: 2; --r: 0.6deg" aria-labelledby="exp-studio-title">
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+    <div class="incident__form incident__form--coffee">
+            <header class="incident__head">
+              <div class="incident__agency">
+                <span>Department of Portfolio Design</span>
+                <span>Report No. EXP-002</span>
+              </div>
+              <p class="incident__formname">Incident Report<small>Step 2 of 4 in the timeline of events</small></p>
+            </header>
+
+            <dl class="incident__fields">
+              <div class="incident__box is-wide"><dt>1. Incident (employer)</dt><dd><h3 class="incident__hand incident__name" id="exp-studio-title">Studio AI Education</h3></dd></div>
+              <div class="incident__box is-wide"><dt>2. Subject's role</dt><dd>Curriculum Designer; Lead Video Editor, Scriptwriter, Actor</dd></div>
+              <div class="incident__box"><dt>3. Date(s) of occurrence</dt><dd>Dec 2024 &ndash; present</dd></div>
+              <div class="incident__box"><dt>4. Location</dt><dd>South Jordan, UT</dd></div>
+              <div class="incident__box is-wide"><dt>5. Case status</dt><dd><ul class="incident__checks"><li class="is-checked">Open<span class="sr-only"> (checked)</span></li><li>Closed</li></ul></dd></div>
+            </dl>
+
+            <figure class="incident__evidence">
+              <span class="incident__evidence-band" aria-hidden="true">EVIDENCE</span>
+              <img src="assets/experiences page/studio_ai_video.png" width="32" height="32" alt="">
+              <figcaption>Item 01<span>Video reel, three courses long</span></figcaption>
+            </figure>
+
+            <section class="incident__section" aria-labelledby="exp-studio-sum">
+              <h4 class="incident__section-title" id="exp-studio-sum">6. Summary of incident</h4>
+              <p class="incident__summary">Subject got on the inside of generative AI, designing applied image-generation courses for a major cloud-based Stable Diffusion provider.</p>
+            </section>
+
+            <section class="incident__section incident__section--wide" aria-labelledby="exp-studio-facts">
+              <h4 class="incident__section-title" id="exp-studio-facts">7. Statement of facts</h4>
+              <ol class="incident__facts">
+                <li>Collaborated in a cross-functional team to design and deploy applied AI image generation curriculum for a major cloud-based Stable Diffusion provider.</li>
+                <li>Formulated structured learning modules on diffusion models, prompt engineering workflows, and generative AI parameters for a wide variety of learners.</li>
+                <li>Wrote and refined instructional video scripts teaching Stable Diffusion image generation workflows.</li>
+                <li>Acted as lead video editor for three educational video courses.</li>
+                <li>Helped coordinate efforts between scriptwriters, actors, managers, and editors during course creation.</li>
+              </ol>
+            </section>
+
+            <div class="incident__sign">
+              <div>
+                <p class="incident__hand"><img src="assets/Ky%20Kendall%20Signature.png" width="120" height="24" alt="Ky Kendall's signature"></p>
+                <span class="incident__label">Reporting officer</span>
+              </div>
+              <div>
+                <p class="incident__hand">#0001</p>
+                <span class="incident__label">Badge no.</span>
+              </div>
+            </div>
+            <p class="incident__copyline">White &middot; File / <b>Canary</b> &middot; Investigator / Pink &middot; Subject</p>
+            <p class="incident__stamp" style="--str: 7deg" aria-hidden="true">Ongoing<br>operation</p>
+          </div>
+          </article>
+          <div class="tl-stop" id="tl-stop-studio" data-connect="tl-stop-whitman" style="--step: 2; --sr: 2deg">
+            <p class="tl-step scrap"><b>Dec 2024 &middot; Step 2</b> Gets on the inside of generative AI</p>
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+          </div>
+
+          <article class="incident tl-report incident--pink" id="exp-whitman" style="--step: 3; --r: -0.5deg" aria-labelledby="exp-whitman-title">
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+    <div class="incident__form">
+            <header class="incident__head">
+              <div class="incident__agency">
+                <span>Department of Portfolio Design</span>
+                <span>Report No. EXP-003</span>
+              </div>
+              <p class="incident__formname">Incident Report<small>Step 3 of 4 in the timeline of events</small></p>
+            </header>
+
+            <dl class="incident__fields">
+              <div class="incident__box is-wide"><dt>1. Incident (employer)</dt><dd><h3 class="incident__hand incident__name" id="exp-whitman-title">Whitman College Technology Services</h3></dd></div>
+              <div class="incident__box is-wide"><dt>2. Subject's role</dt><dd>Student Consultant; Supply Runner</dd></div>
+              <div class="incident__box"><dt>3. Date(s) of occurrence</dt><dd>Aug 2026 &ndash; present</dd></div>
+              <div class="incident__box"><dt>4. Location</dt><dd>Walla Walla, WA</dd></div>
+              <div class="incident__box is-wide"><dt>5. Case status</dt><dd><ul class="incident__checks"><li class="is-checked">Open<span class="sr-only"> (checked)</span></li><li>Closed</li></ul></dd></div>
+            </dl>
+
+            <figure class="incident__evidence">
+              <span class="incident__evidence-band" aria-hidden="true">EVIDENCE</span>
+              <span class="incident__polaroid"><img src="assets/experiences page/wcts_computer.png" width="32" height="32" alt=""></span>
+              <figcaption>Item 01<span>Polaroid of a campus computer</span></figcaption>
+            </figure>
+
+            <section class="incident__section" aria-labelledby="exp-whitman-sum">
+              <h4 class="incident__section-title" id="exp-whitman-sum">6. Summary of incident</h4>
+              <p class="incident__summary">Subject infiltrated campus tech, keeping the printers up and running.</p>
+            </section>
+
+            <section class="incident__section incident__section--wide" aria-labelledby="exp-whitman-facts">
+              <h4 class="incident__section-title" id="exp-whitman-facts">7. Statement of facts</h4>
+              <ol class="incident__facts">
+                <li>Maintained campus printing kiosks.</li>
+                <li>Communicated with the wider team to ensure efficient supply delivery and maximum uptime.</li>
+                <li>Attended monthly meetings with the manager.</li>
+              </ol>
+            </section>
+
+            <div class="incident__sign">
+              <div>
+                <p class="incident__hand"><img src="assets/Ky%20Kendall%20Signature.png" width="120" height="24" alt="Ky Kendall's signature"></p>
+                <span class="incident__label">Reporting officer</span>
+              </div>
+              <div>
+                <p class="incident__hand">#0001</p>
+                <span class="incident__label">Badge no.</span>
+              </div>
+            </div>
+            <p class="incident__copyline">White &middot; File / Canary &middot; Investigator / <b>Pink</b> &middot; Subject</p>
+            <p class="incident__stamp" style="--str: -6deg" aria-hidden="true">Under<br>investigation</p>
+          </div>
+          </article>
+          <div class="tl-stop" id="tl-stop-whitman" data-connect="tl-stop-edu" style="--step: 3; --sr: -1.5deg">
+            <p class="tl-step scrap"><b>Aug 2026 &middot; Step 3</b> Infiltrates campus tech</p>
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+          </div>
+
+          <div class="tl-final grad-clip" id="exp-edu" style="--step: 4">
+            <div class="grad-clip__paper">
+              <p class="grad-clip__kicker">Campus news &middot; Walla Walla</p>
+              <p class="grad-clip__head">Computer Science Majors Eye Graduation</p>
+              <figure class="grad-clip__photo">
+                <img src="assets/experiences%20page/graduation_cap.png" width="32" height="32" alt="A graduation cap">
+                <p class="grad-clip__note grad-clip__note--photo" data-for="campus"><span>same campus as Step 3!</span></p>
+                <figcaption>Courtesy of Whitman College's Computer Science department.</figcaption>
+              </figure>
+              <p class="grad-clip__body">Computer science majors at <span class="pen-circle" data-note="campus">Whitman College</span> earn a <span class="pen-under">Bachelor of Arts</span>, mixing code with the liberal arts. Representatives from the class of <span class="pen-circle" data-note="year">2029</span> say that they are excited to get started in the workforce.</p>
+              <p class="grad-clip__note grad-clip__note--2" data-for="year"><span>his class? is this the next target??</span></p>
+            </div>
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+          </div>
+          <div class="tl-stop" id="tl-stop-edu" data-connect="exp-edu" style="--step: 4; --sr: 2.5deg">
+            <p class="tl-step scrap"><b>2029 &middot; Next target</b> The big score: graduation</p>
+            <img class="pin__tack" src="assets/investigation_pin.png" alt="">
+          </div>
+
+          <!-- newspaper clippings: headlines from the resume, in the open spots. A .tl-clip goes at the bottom of
+               column --step, under that column's report. (Wrap several in <div class="tl-clips"> to stack them in
+               the last column, under the graduation clipping.) -->
+          <p class="clip tl-clip" style="--step: 2; --r: -2deg">
+          <span class="clip__bit is-d">Lead editor</span><span class="clip__bit is-a">on 3 AI video courses</span>
+          </p>
+          <p class="clip tl-clip" style="--step: 1; --r: 1deg">
           <span class="clip__bit is-b">Local coder</span><span class="clip__bit is-a">fluent in Python &amp; C++</span>
-        </p>
-        <p class="clip" style="--x: 76%; --y: 92%; --mx: 50%; --my: 92%; --r: -3deg">
+          </p>
+          <p class="clip tl-clip" style="--step: 3; --r: -3deg">
           <span class="clip__bit is-a">2x UNAA</span><span class="clip__bit is-d">World Series</span><span class="clip__bit is-c">finalist</span>
-        </p>
+          </p>
+        </div>
 
         <svg class="board__strings" aria-hidden="true"></svg>
       </div>
     </section>
 
-    <!-- ================= RECOMMENDATIONS BOARD =================
-         Empty for now: pin things here the same way as on the other boards. -->
-    <section class="view view--board" data-view="recommendations" tabindex="-1" aria-labelledby="recommendations-title">
-      <div class="board">
-        <a class="btn board__back" href="#home"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</a>
-        <h2 class="sr-only" id="recommendations-title">Recommendations</h2>
+    <!-- ================= RECOMMENDATIONS: KNOWN ACCOMPLICES =================
+         A typed list of the people who vouch for Ky: one <li class="roster__entry"> per person.
+         To fill one in: put a photo in .roster__photo (in place of the silhouette), type the name,
+         occupation and relation into the blank <dd>s, and replace .roster__lines with the quote's text. -->
+    <section class="view roster" data-view="recommendations" tabindex="-1" aria-labelledby="recommendations-title">
+      <a class="nav-clip page-back" href="#home"><span class="clip__bit is-b"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</span></a>
+      <header>
+        <div class="roster__agency">
+          <span>Department of Portfolio Design</span>
+          <span>File KK-2026-0001 &middot; Attachment B</span>
+        </div>
+        <h2 class="roster__title" id="recommendations-title">Known Accomplices</h2>
+        <p class="roster__sub">Persons who have vouched for the subject &middot; Statements on file</p>
+      </header>
 
-        <svg class="board__strings" aria-hidden="true"></svg>
-      </div>
+      <ol class="roster__list">
+          <li class="roster__entry">
+            <figure class="roster__mug">
+              <!-- swap the silhouette for a photo: <img src="assets/..." alt="Photo of NAME"> -->
+              <span class="roster__photo" aria-hidden="true"><span class="roster__silhouette"></span></span>
+              <figcaption>No. A-001</figcaption>
+            </figure>
+            <div class="roster__info">
+              <dl class="roster__fields">
+                <div><dt>Name</dt><dd class="roster__blank">&nbsp;</dd></div>
+                <div><dt>Occupation</dt><dd class="roster__blank">&nbsp;</dd></div>
+                <div><dt>Relation to subject</dt><dd class="roster__blank">&nbsp;</dd></div>
+              </dl>
+              <blockquote class="roster__quote">
+                <p class="roster__statement-label">Statement</p>
+                <p><span class="roster__mark" aria-hidden="true">&ldquo;</span><span class="roster__lines" aria-label="Quote coming soon"><span></span><span></span><span></span></span><span class="roster__mark roster__mark--end" aria-hidden="true">&rdquo;</span></p>
+              </blockquote>
+            </div>
+          </li>
+          <li class="roster__entry">
+            <figure class="roster__mug">
+              <!-- swap the silhouette for a photo: <img src="assets/..." alt="Photo of NAME"> -->
+              <span class="roster__photo" aria-hidden="true"><span class="roster__silhouette"></span></span>
+              <figcaption>No. A-002</figcaption>
+            </figure>
+            <div class="roster__info">
+              <dl class="roster__fields">
+                <div><dt>Name</dt><dd class="roster__blank">&nbsp;</dd></div>
+                <div><dt>Occupation</dt><dd class="roster__blank">&nbsp;</dd></div>
+                <div><dt>Relation to subject</dt><dd class="roster__blank">&nbsp;</dd></div>
+              </dl>
+              <blockquote class="roster__quote">
+                <p class="roster__statement-label">Statement</p>
+                <p><span class="roster__mark" aria-hidden="true">&ldquo;</span><span class="roster__lines" aria-label="Quote coming soon"><span></span><span></span><span></span></span><span class="roster__mark roster__mark--end" aria-hidden="true">&rdquo;</span></p>
+              </blockquote>
+            </div>
+          </li>
+          <li class="roster__entry">
+            <figure class="roster__mug">
+              <!-- swap the silhouette for a photo: <img src="assets/..." alt="Photo of NAME"> -->
+              <span class="roster__photo" aria-hidden="true"><span class="roster__silhouette"></span></span>
+              <figcaption>No. A-003</figcaption>
+            </figure>
+            <div class="roster__info">
+              <dl class="roster__fields">
+                <div><dt>Name</dt><dd class="roster__blank">&nbsp;</dd></div>
+                <div><dt>Occupation</dt><dd class="roster__blank">&nbsp;</dd></div>
+                <div><dt>Relation to subject</dt><dd class="roster__blank">&nbsp;</dd></div>
+              </dl>
+              <blockquote class="roster__quote">
+                <p class="roster__statement-label">Statement</p>
+                <p><span class="roster__mark" aria-hidden="true">&ldquo;</span><span class="roster__lines" aria-label="Quote coming soon"><span></span><span></span><span></span></span><span class="roster__mark roster__mark--end" aria-hidden="true">&rdquo;</span></p>
+              </blockquote>
+            </div>
+          </li>
+          <li class="roster__entry">
+            <figure class="roster__mug">
+              <!-- swap the silhouette for a photo: <img src="assets/..." alt="Photo of NAME"> -->
+              <span class="roster__photo" aria-hidden="true"><span class="roster__silhouette"></span></span>
+              <figcaption>No. A-004</figcaption>
+            </figure>
+            <div class="roster__info">
+              <dl class="roster__fields">
+                <div><dt>Name</dt><dd class="roster__blank">&nbsp;</dd></div>
+                <div><dt>Occupation</dt><dd class="roster__blank">&nbsp;</dd></div>
+                <div><dt>Relation to subject</dt><dd class="roster__blank">&nbsp;</dd></div>
+              </dl>
+              <blockquote class="roster__quote">
+                <p class="roster__statement-label">Statement</p>
+                <p><span class="roster__mark" aria-hidden="true">&ldquo;</span><span class="roster__lines" aria-label="Quote coming soon"><span></span><span></span><span></span></span><span class="roster__mark roster__mark--end" aria-hidden="true">&rdquo;</span></p>
+              </blockquote>
+            </div>
+          </li>
+      </ol>
+
+      <p class="roster__note" aria-hidden="true">they all vouch for him&hellip;</p>
+      <p class="roster__stamp" aria-hidden="true">Confidential</p>
     </section>
 
     <!-- ================= PROJECT PAGES =================
@@ -1629,93 +3606,100 @@
       </div>
     </section>
 
-    <!-- ================= EXPERIENCE PAGES =================
-         One <section> per job, opened from the Experience board: data-view="exp-studio" is href="#exp-studio". -->
-    <section class="view panel panel--nailed project" data-view="exp-studio" tabindex="-1" aria-labelledby="exp-studio-title">
-      <a class="btn back" href="#experience"><span class="back__arrow" aria-hidden="true">&#9664;&#xFE0E;</span> Back to experience</a>
-      <h2 class="project__title" id="exp-studio-title">Studio AI Education</h2>
-      <p class="project__lede">Designing applied AI image-generation courses for a major cloud-based Stable Diffusion provider.</p>
-      <dl class="project__meta">
-        <div><dt>Role</dt><dd>Curriculum Designer; Lead Video Editor, Scriptwriter, Actor</dd></div>
-        <div><dt>When</dt><dd>Dec 2024&ndash;Present</dd></div>
-        <div><dt>Where</dt><dd>South Jordan, Utah</dd></div>
-      </dl>
-      <h3>What I did</h3>
-      <ul>
-        <li>Collaborated in a cross-functional team to design and deploy applied AI image generation curriculum for a major cloud-based Stable Diffusion provider.</li>
-        <li>Formulated structured learning modules on diffusion models, prompt engineering workflows, and generative AI parameters for a wide variety of learners.</li>
-        <li>Wrote and refined instructional video scripts teaching Stable Diffusion image generation workflows.</li>
-        <li>Acted as lead video editor for three educational video courses.</li>
-        <li>Helped coordinate efforts between scriptwriters, actors, managers, and editors during course creation.</li>
-      </ul>
-    </section>
+    <!-- ================= CONTACT =================
+         Styled as a criminal record. The real links are in the "Known contact methods" table. -->
+    <section class="view record" data-view="contact" tabindex="-1" aria-labelledby="contact-title">
+      <a class="nav-clip page-back" href="#home"><span class="clip__bit is-b"><span aria-hidden="true">&#9664;&#xFE0E;</span> Back</span></a>
+      <header>
+        <div class="record__agency">
+          <span>Department of Portfolio Design</span>
+          <span>Record No. KK-2026-0001</span>
+        </div>
+        <h2 class="record__title" id="contact-title">Criminal Record</h2>
+        <p class="record__sub">Subject is wanted for hire &middot; Approach freely</p>
+      </header>
 
-    <section class="view panel panel--nailed project" data-view="exp-whitman" tabindex="-1" aria-labelledby="exp-whitman-title">
-      <a class="btn back" href="#experience"><span class="back__arrow" aria-hidden="true">&#9664;&#xFE0E;</span> Back to experience</a>
-      <h2 class="project__title" id="exp-whitman-title">Whitman College Technology Services</h2>
-      <p class="project__lede">Keeping campus printing up and running as a student consultant.</p>
-      <dl class="project__meta">
-        <div><dt>Role</dt><dd>Student Consultant; Supply Runner</dd></div>
-        <div><dt>When</dt><dd>Aug 2026&ndash;Present</dd></div>
-        <div><dt>Where</dt><dd>Walla Walla, WA</dd></div>
-      </dl>
-      <h3>What I did</h3>
-      <ul>
-        <li>Maintained campus printing kiosks.</li>
-        <li>Communicated with the wider team to ensure efficient supply delivery and maximum uptime.</li>
-        <li>Attended monthly meetings with the manager.</li>
-      </ul>
-    </section>
+      <div class="record__body">
+        <div class="record__side">
+          <figure class="record__mug">
+            <div class="record__photo">
+              <img src="assets/mugshot.png" width="798" height="979" alt="Mugshot of Ky Kendall, smiling">
+              <span class="record__placard" aria-hidden="true">Kendall, K.<br>No. 0001 &middot; 2026</span>
+            </div>
+            <figcaption>Front view</figcaption>
+          </figure>
 
-    <section class="view panel panel--nailed project" data-view="exp-ninjas" tabindex="-1" aria-labelledby="exp-ninjas-title">
-      <a class="btn back" href="#experience"><span class="back__arrow" aria-hidden="true">&#9664;&#xFE0E;</span> Back to experience</a>
-      <h2 class="project__title" id="exp-ninjas-title">Code Ninjas</h2>
-      <p class="project__lede">Teaching kids to code, debug, and design their own games.</p>
-      <dl class="project__meta">
-        <div><dt>Role</dt><dd>Coding Instructor</dd></div>
-        <div><dt>When</dt><dd>July 2022&ndash;July 2023</dd></div>
-        <div><dt>Where</dt><dd>South Jordan, Utah</dd></div>
-      </dl>
-      <h3>What I did</h3>
-      <ul>
-        <li>Provided coding instruction to youths for a year-round program.</li>
-        <li>Diagnosed and debugged student code errors daily.</li>
-        <li>Taught game design summer camps for kids of a variety of ages.</li>
-        <li>Worked with the instructional team to design custom curriculum.</li>
-      </ul>
-    </section>
+          <div class="record__sig">
+            <p class="record__sig-title">Signature</p>
+            <div class="record__sig-box">
+              <img src="assets/Ky%20Kendall%20Signature.png" width="120" height="24" alt="Ky Kendall's signature">
+              <span>Signed by subject</span>
+            </div>
+          </div>
+          <p class="record__stamp" aria-hidden="true">Wanted<br>for hire</p>
+        </div>
 
-    <!-- ================= CONTACT ================= -->
-    <!-- Placeholder links: replace with your real email and profiles. -->
-    <section class="view panel panel--nailed contact" data-view="contact" tabindex="-1" aria-labelledby="contact-title">
-      <h2 class="heading" id="contact-title">Contact</h2>
-      <p>Want to team up on a quest? Send a message.</p>
-      <ul class="contact__list">
-        <li>
-          <a href="mailto:you@example.com">
-            <span class="contact__icon" style="--c: var(--berry)" aria-hidden="true">@</span>
-            <span><span class="contact__label">Email</span>you@example.com</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">
-            <span class="contact__icon" style="--c: var(--sky)" aria-hidden="true">in</span>
-            <span><span class="contact__label">LinkedIn</span>linkedin.com/in/your-handle</span>
-          </a>
-        </li>
-        <li>
-          <a href="#contact">
-            <span class="contact__icon" style="--c: var(--leaf)" aria-hidden="true">CV</span>
-            <span><span class="contact__label">Resume</span>Add a link to your resume</span>
-          </a>
-        </li>
-      </ul>
+        <div class="record__form">
+          <dl class="record__fields">
+            <div><dt>Surname</dt><dd>Kendall</dd></div>
+            <div><dt>Given name</dt><dd>Ky</dd></div>
+            <div><dt>Known aliases</dt><dd>kycreativeworld</dd></div>
+            <div><dt>Last seen</dt><dd>Walla Walla, WA</dd></div>
+            <div class="is-wide"><dt>Occupation</dt><dd>Human-centered designer &amp; software developer</dd></div>
+            <div class="is-wide"><dt>Status</dt><dd>At large &mdash; open to new opportunities</dd></div>
+          </dl>
+
+          <section class="record__section" aria-labelledby="record-contacts">
+            <h3 class="record__section-title" id="record-contacts">Known contact methods</h3>
+            <table class="record__contacts">
+              <tr>
+                <th scope="row">Email</th>
+                <td><a href="mailto:kylan.s.kendall@gmail.com">kylan.s.kendall@gmail.com</a></td>
+              </tr>
+              <tr>
+                <th scope="row">LinkedIn</th>
+                <td><a href="https://www.linkedin.com/in/ky-k/" target="_blank" rel="noopener noreferrer">linkedin.com/in/ky-k</a></td>
+              </tr>
+              <tr>
+                <th scope="row">GitHub</th>
+                <td><a href="https://github.com/kycreativeworld" target="_blank" rel="noopener noreferrer">github.com/kycreativeworld</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Rap sheet</th>
+                <td><a href="assets/Ky%20Kendall%20College%20Resume%20Nov.pdf" target="_blank" rel="noopener noreferrer">Full resume (PDF)</a></td>
+              </tr>
+            </table>
+          </section>
+
+          <section class="record__section" aria-labelledby="record-charges">
+            <h3 class="record__section-title" id="record-charges">Charges</h3>
+            <ol class="record__charges">
+              <li>Human-centered design, in the first degree</li>
+              <li>Possession of Python &amp; C++ with intent to build</li>
+              <li>Lead editing on 3 AI video courses</li>
+              <li>Repeat offender: 2x UNAA World Series finalist</li>
+            </ol>
+          </section>
+
+          <div class="record__sign">
+            <span>Arresting officer: you?</span>
+            <span>To make the arrest, use any contact method above</span>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
     <p>&copy; 2026 Ky Kendall &middot; Thanks for playing</p>
   </footer>
+
+  <!-- The overlay that shows an Experience-board report full size (filled in by the script when one is pressed).
+       It's here in the page, not made by the script, so its Close strip gets built like the other clippings. -->
+  <dialog class="report-overlay" aria-label="Incident report">
+    <button class="nav-clip report-overlay__close" type="button"><span class="clip__bit is-b">Close <span aria-hidden="true">&#10005;&#xFE0E;</span></span></button>
+    <div class="report-overlay__body"></div>
+  </dialog>
 
   <script>
     // Show one view at a time, picked by the URL hash (#home, #about, ...).
@@ -1730,18 +3714,22 @@
         // Views use data-view, not id, so the browser never jumps to them itself.
         var id = location.hash.slice(1);
         var target = views.filter(function (v) { return v.dataset.view === id; })[0];
-        if (!target) { id = "home"; target = views[0]; }
+        // #exp-studio and the like: something pinned on a board, so show that board and scroll to it
+        var spot = !target && id && document.getElementById(id);
+        if (spot) target = views.filter(function (v) { return v.contains(spot); })[0];
+        if (!target) { id = "home"; target = views[0]; spot = null; }
+        if (spot) id = target.dataset.view;
 
         views.forEach(function (v) { v.hidden = v !== target; });
         document.body.classList.toggle("is-board", target.classList.contains("view--board"));
-        var section = id.indexOf("project-") === 0 ? "projects"         // project pages light up "Projects",
-                    : id.indexOf("exp-") === 0 ? "experience" : id;       // job pages light up "Experience"
+        var section = id.indexOf("project-") === 0 ? "projects" : id;   // project pages light up "Projects"
         navLinks.forEach(function (a) {
           if (a.getAttribute("href") === "#" + section) a.setAttribute("aria-current", "page");
           else a.removeAttribute("aria-current");
         });
 
-        window.scrollTo(0, 0);
+        if (spot) spot.scrollIntoView({ block: "start" });
+        else window.scrollTo(0, 0);
         if (!first) target.focus({ preventScroll: true });
         first = false;
       }
@@ -1938,6 +3926,7 @@
         bit.classList.add("is-papered");
       }
       function layAll() { bits.forEach(lay); }
+      window.layClips = layAll;                               // for strips that appear later, like the overlay's Close
 
       if (window.ResizeObserver) document.querySelectorAll(".board").forEach(function (b) {
         new ResizeObserver(layAll).observe(b);                // also fires when a board is first shown
@@ -1945,6 +3934,155 @@
       window.addEventListener("hashchange", layAll);
       if (document.fonts) document.fonts.ready.then(layAll);  // pixel fonts change the widths
       layAll();
+    })();
+
+    // Incident reports on the Experience board: press one to pull it up full size in an overlay,
+    // with its carbon copies back underneath. Esc, the Close button or a click outside it puts it back.
+    (function () {
+      var reports = document.querySelectorAll(".tl-report");
+      if (!reports.length || !window.HTMLDialogElement) return;
+
+      var dialog = document.querySelector(".report-overlay");
+      if (!dialog) return;
+      var body = dialog.querySelector(".report-overlay__body");
+      var opener = null;
+
+      dialog.querySelector(".report-overlay__close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });   // the dark area around it
+      dialog.addEventListener("close", function () {
+        body.textContent = "";
+        if (opener) opener.focus({ preventScroll: true });
+      });
+
+      reports.forEach(function (report) {
+        var name = report.querySelector(".incident__name");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tl-report__open";
+        btn.setAttribute("aria-label", "Open the " + (name ? name.textContent : "") + " report full size");
+        report.appendChild(btn);
+
+        btn.addEventListener("click", function () {
+          var copy = report.cloneNode(true);
+          copy.classList.remove("tl-report");
+          copy.removeAttribute("style");
+          copy.removeAttribute("data-connect");
+          copy.querySelectorAll(".pin__tack, .tl-report__open").forEach(function (n) { n.remove(); });
+          // keep ids unique: the copy's ids (and the labels pointing at them) get a suffix
+          [copy].concat(Array.prototype.slice.call(copy.querySelectorAll("[id], [aria-labelledby]"))).forEach(function (n) {
+            if (n.id) n.id += "-full";
+            var l = n.getAttribute("aria-labelledby");
+            if (l) n.setAttribute("aria-labelledby", l + "-full");
+          });
+          body.appendChild(copy);
+          dialog.setAttribute("aria-label", (name ? name.textContent + " " : "") + "incident report");
+          opener = btn;
+          dialog.showModal();
+          if (window.layClips) window.layClips();                   // its Close strip can only be built once it's on screen
+          fit();
+          dialog.scrollTop = 0;
+        });
+      });
+
+      // shrink the open report until it fits the window, both ways (never enlarge it past full size)
+      function fit() {
+        var copy = body.firstElementChild;
+        if (!copy) return;
+        copy.style.zoom = 1;
+        var cs = getComputedStyle(dialog);
+        var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+        var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        var k = Math.min(1,
+          (window.innerWidth - 16 - padX) / copy.offsetWidth,
+          (window.innerHeight - 16 - padY) / copy.offsetHeight);
+        copy.style.zoom = Math.floor(k * 1000) / 1000;
+      }
+      window.addEventListener("resize", function () { if (dialog.open) fit(); });
+
+      // On the board (side by side), shrink the reports to fit their columns, and so the tallest fits in the
+      // window under the top bar along with the scraps. On phones (one column) they stay full width;
+      // pressing one shows it whole.
+      var tl = document.querySelector(".tl");
+      function fitBoard() {
+        if (!tl.offsetWidth) return;                                  // the board is hidden right now
+        var cols = getComputedStyle(tl).gridTemplateColumns.split(" ");
+        tl.style.setProperty("--fit", 1);
+        if (cols.length < 2) return;
+        var tallest = 0, widest = 0;
+        reports.forEach(function (rep) {
+          var b = rep.getBoundingClientRect();
+          tallest = Math.max(tallest, b.height);
+          widest = Math.max(widest, b.width);
+        });
+        var top = reports[0].getBoundingClientRect().top + window.scrollY;   // where the reports start on the page
+        var below = parseFloat(getComputedStyle(tl).paddingBottom) + 44;    // the board's edge and the wall around it
+        var room = window.innerHeight - top - below;
+        var k = Math.min(.85, (parseFloat(cols[0]) - 8) / widest, room / tallest);
+        tl.style.setProperty("--fit", k.toFixed(3));
+      }
+      window.addEventListener("resize", fitBoard);
+      window.addEventListener("hashchange", fitBoard);
+      if (document.fonts) document.fonts.ready.then(fitBoard);
+      fitBoard();
+    })();
+
+    // Red-pen arrows on the graduation clipping: each note (data-for="x") gets a hand-drawn arrow up to
+    // the circled words it's about (data-note="x"). Drawn by script so they follow the words when the text changes.
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      var paper = document.querySelector(".grad-clip__paper");
+      if (!paper) return;
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "grad-clip__arrows");
+      svg.setAttribute("aria-hidden", "true");
+      paper.appendChild(svg);
+
+      // where an element sits inside the paper, ignoring the clipping's tilt
+      function box(el) {
+        var x = 0, y = 0, n = el;
+        while (n && n !== paper) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+        return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight };
+      }
+      function path(d, w) {
+        var p = document.createElementNS(NS, "path");
+        p.setAttribute("d", d);
+        p.setAttribute("fill", "none");
+        p.setAttribute("stroke", "rgba(196, 43, 37, .9)");
+        p.setAttribute("stroke-width", w);
+        p.setAttribute("stroke-linecap", "round");
+        p.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(p);
+      }
+
+      function draw() {
+        if (!paper.offsetWidth) return;                         // the board is hidden right now
+        svg.textContent = "";
+        var stroke = Math.max(1.4, paper.offsetWidth / 170);
+        paper.querySelectorAll(".grad-clip__note[data-for]").forEach(function (note, i) {
+          var target = paper.querySelector('.pen-circle[data-note="' + note.dataset["for"] + '"]');
+          var text = note.querySelector("span") || note;
+          if (!target) return;
+          var a = box(text), b = box(target);
+          // from the note's nearest edge to the circled word: up to it, or down to it
+          var x2 = b.x + b.w / 2;
+          var x1 = Math.max(a.x + 8, Math.min(a.x + a.w - 8, x2 + (x2 < a.x + a.w / 2 ? 24 : -24)));
+          var below = a.y > b.y;
+          var y1 = below ? a.y - 3 : a.y + a.h + 3;
+          var y2 = below ? b.y + b.h + 4 : b.y - 5;
+          var bend = (i % 2 ? -1 : 1) * Math.max(10, Math.abs(x2 - x1) * .2);
+          var cx = (x1 + x2) / 2 + bend, cy = (y1 + y2) / 2;
+          path("M" + x1 + " " + y1 + " Q" + cx + " " + cy + " " + x2 + " " + y2, stroke);
+          // arrowhead, along the curve's last stretch
+          var ang = Math.atan2(y2 - cy, x2 - cx), len = stroke * 5;
+          var h1 = (x2 - len * Math.cos(ang - .5)) + " " + (y2 - len * Math.sin(ang - .5));
+          var h2 = (x2 - len * Math.cos(ang + .5)) + " " + (y2 - len * Math.sin(ang + .5));
+          path("M" + h1 + " L" + x2 + " " + y2 + " L" + h2, stroke);
+        });
+      }
+      if (window.ResizeObserver) new ResizeObserver(draw).observe(paper);   // also when the board is first shown
+      window.addEventListener("hashchange", draw);
+      if (document.fonts) document.fonts.ready.then(draw);
+      draw();
     })();
 
     // Red string: tie a string between pins listed in data-connect.
